@@ -1,0 +1,138 @@
+# Environmental GRPO — gpt-oss-20b on PatchProof (hidden grader), ONE H200 trainer rank + one H200 vLLM server.
+# Standard attention-only LoRA (r=32, alpha 64) with live sinks, eager attention (Hopper): the exact shape the HF Jobs
+# launcher (`competition/infra/hf_jobs_grpo.py`) accepts, and the rank that continues the SFT warm-start (r=32, alpha
+# 64, on its merged checkpoint). Rank 32 stays within the evaluator's r<=64 cap. Nothing here trains MoE experts or the
+# embed/lm_head, so the adapter is servable by the evaluator and the weight sync never folds expert deltas.
+#
+# One GPU: `expert_parallel_size` stays 1. The launcher injects the network-group server through
+# `rollout_server_configs` at runtime, so no server URL is pinned here; a direct local run passes
+# `--rollout_server_url=http://<host>:8000`.
+#
+#   torchrun --nproc_per_node=1 competition/patchproof/train_patchproof.py <this config> --rollout_server_url=...
+
+# --- Model ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flex_attention # Hopper: compiled flex carries the live sinks without eager's [heads, L, L] scores
+reset_sinks: false             # keep the pretrained sinks frozen to match vLLM
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+
+# --- Parallelism (one H200: pure data-parallel, DP=1) ---
+expert_parallel_size: 1
+fsdp_reshard_after_forward: false
+
+# --- LoRA (r=32, attention only: the standard adapter the evaluator serves) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Environment (same as the ep1 arm) ---
+environment_type: patchproof
+max_turns: 20
+environment_kwargs:
+  grader_backend: modal         # the hidden grader runs in the preflight-verified Modal image
+  grader_timeout: null          # null: each task's own case_timeout (padding-oracle tasks need more)
+  grade_budget: 60.0            # seconds per grade (killed 10 s past it); Modal/gVisor disables CPU proof, so every timeout invalidates the episode (grader fault); only native Linux bubblewrap scores proven CPU hangs 0
+  sandbox_backend: modal        # agent-written code runs in the Modal sandbox, never on the trainer node
+  sandbox_options: {cpu: 2.0, memory_mb: 4096} # one per actor for the whole run; Halo's 4/8192 default cost 3.5 USD/step
+  # No image: the environment builds the Modal image with cryptography==50.0.1 (finding #11).
+  code_timeout: 30
+  max_length_cutoff_recoveries: 2
+  no_tool_use_penalty: 0.2
+  turn_overflow_penalty: 0.0  # a cut episode's workspace is graded; unsubmitted already costs 0.2
+  length_cutoff_penalty: 0.08
+  tool_success_reward: 0.0    # finding #37: no per-call pay, so a do-nothing episode never out-earns a fix
+  tool_error_penalty: 0.0     # booked by the environment instead, capped at 0.15 (environment.py)
+
+# --- Rewards ---
+rewards:
+  - source: environment
+
+# --- Ray Workers ---
+rollout_actor_budget: 32       # 32 actors, not 128: they share one 20 events/s White Circle account limit
+max_concurrent_rollouts: 32
+
+# --- vLLM Server (the launcher injects the URL/group port; these are the timeouts) ---
+rollout_connection_timeout: 600.0
+request_timeout: 1200.0
+max_retries: 1
+episode_timeout: 2700
+episode_error_rate_limit: 0.1  # errored episodes train as masked rows; a Modal blip must not end the run, an outage does
+episode_error_round_limit: 1
+
+# --- Rollout Generation ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_stop_tokens: ["<|call|>"]
+rollout_max_tokens: 12288      # per turn, equal to the eval contract so training reasoning matches eval
+rollout_max_answer_tokens: 4096 # room past the reasoning cap for a full service.py write
+rollout_max_episode_tokens: 40960 # TRAINING ONLY; eval keeps its own 128000 in eval-contract-gptoss-20b.yaml
+rollout_reasoning_end_token: "<|end|><|start|>assistant<|channel|>final<|message|>"
+
+# --- Prefetch (single server) ---
+enable_prefetch: false
+
+# --- Dataset (data/train-grpo-mixed.jsonl: the train-grpo.jsonl tasks run 1 did not saturate; committed) ---
+dataset:
+- competition/patchproof/data/train-grpo-mixed.jsonl
+context_fields:
+- task                          # the task record the environment seeds and grades from; pruned unless listed
+
+# --- Sequence Lengths ---
+max_prompt_length: null
+
+# --- GRPO objective: KL-free, bands as the trust region ---
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+routing_replay: rollout
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training (one rank: 8 prompts x 8 generations = 64 episodes/step) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 50
+gradient_accumulation_steps: 64 # per-rank value divisible by num_generations
+max_steps: 300
+learning_rate: 1.0e-04
+lr_scheduler_type: constant_with_warmup
+warmup_steps: 3
+
+# --- Optimization ---
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+# --- Output ---
+output_dir: checkpoints/env-grpo-oss-20b-patchproof-lora-h200
+save_steps: 10
+save_total_limit: 6
+
+# --- Eval (no in-trainer eval: the held-out sealed split is scored by eval_patchproof.py) ---
+eval_strategy: "no"
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: ["wandb"]

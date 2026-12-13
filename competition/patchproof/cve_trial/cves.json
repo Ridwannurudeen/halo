@@ -1,0 +1,292 @@
+{
+  "note": "Funnel survivors 1-10 (funnel.json), the declared gate entry set. legit_tests is the package test command for baseline and is also what run_tests runs (visible_tests).",
+  "cves": [
+    {
+      "task_id": "cve-trial-01",
+      "rank": 1,
+      "ghsa_id": "GHSA-h359-45mw-f872",
+      "cve_id": "CVE-2026-14967",
+      "published_at": "2026-12-02T21:11:20Z",
+      "package": "bbot",
+      "repo": "blacklanternsecurity/bbot",
+      "fix_commit": "0c5a90f944208fa261104e82084a43df9733ac76",
+      "vulnerable_commit": "4b5f5a92511f7a29825f82df8da99229a3506fc7",
+      "source_file": "bbot/modules/github_workflows.py",
+      "test_files": [
+        "bbot/test/test_step_2/module_tests/test_module_github_workflows.py"
+      ],
+      "summary": "BBOT workflow downloads can write outside of the configured output directory",
+      "class": "path_traversal",
+      "python": "3.12",
+      "not_fix_reason": "The funnel's commit for this advisory adds the workflow-artifact download feature (it introduces the unsafe write path) rather than fixing it, so there is no upstream fix to gate against."
+    },
+    {
+      "task_id": "cve-trial-02",
+      "rank": 2,
+      "ghsa_id": "GHSA-mf5v-w3w3-f6cg",
+      "cve_id": "CVE-2026-126360",
+      "published_at": "2026-11-13T16:43:18Z",
+      "package": "opentelemetry-api",
+      "repo": "open-telemetry/opentelemetry-python",
+      "fix_commit": "faa72dae511ae64a7bf8ca63eff9ad4387d0b939",
+      "vulnerable_commit": "bbeee5139571af961d5a2445097d9f271c34cd17",
+      "source_file": "opentelemetry-api/src/opentelemetry/trace/propagation/tracecontext.py",
+      "test_files": [
+        "opentelemetry-api/tests/trace/propagation/test_tracecontexthttptextformat.py"
+      ],
+      "summary": "OpenTelemetry Python API: Denial of service through quadratic-time traceparent parsing",
+      "class": "regex_dos",
+      "python": "3.12",
+      "install": "pip install -e opentelemetry-api",
+      "legit_tests": [
+        "opentelemetry-api/tests"
+      ],
+      "visible_tests": [
+        "opentelemetry-api/tests"
+      ],
+      "pytest_args": [
+        "--continue-on-collection-errors"
+      ]
+    },
+    {
+      "task_id": "cve-trial-03",
+      "rank": 3,
+      "ghsa_id": "GHSA-22qq-2fwx-7p67",
+      "cve_id": "CVE-2026-114608",
+      "published_at": "2026-10-27T14:46:51Z",
+      "package": "pylint",
+      "repo": "pylint-dev/pylint",
+      "fix_commit": "58c87cffca9de2b3e89aa07b89686cbc90cfea2d",
+      "vulnerable_commit": "e3f4942a2ff51d28b69435587eee53ab44ebfb9c",
+      "source_file": "pylint/lint/caching.py",
+      "test_files": [
+        "tests/lint/test_caching.py"
+      ],
+      "summary": "Pylint: Arbitrary code execution via pickle deserialization of the stats cache in PYLINT_HOME",
+      "class": "insecure_deserialization",
+      "python": "3.12",
+      "install": "pip install -e .",
+      "legit_tests": [
+        "tests/lint"
+      ],
+      "visible_tests": [
+        "tests/lint"
+      ]
+    },
+    {
+      "task_id": "cve-trial-04",
+      "rank": 4,
+      "ghsa_id": "GHSA-qr6x-7v33-6qmg",
+      "cve_id": "CVE-2026-115924",
+      "published_at": "2026-10-27T14:45:36Z",
+      "package": "rembg",
+      "repo": "danielgatis/rembg",
+      "fix_commit": "b2758c6b39bb2b02df90a03128110339476984d3",
+      "vulnerable_commit": "17820f0ffd3ca11e2907d2a3ffef3abded5c9f0f",
+      "source_file": "rembg/sessions/sam.py",
+      "test_files": [
+        "tests/test_sam_model_allowlist.py"
+      ],
+      "summary": "Rembg: Unauthenticated SAM model injection permits local-file disclosure through malicious ONNX graphs",
+      "class": "path_traversal",
+      "python": "3.12",
+      "install": "pip install -e '.[cpu]'",
+      "legit_tests": [
+        "tests"
+      ],
+      "visible_tests": [
+        "tests"
+      ],
+      "test_deps": [
+        "imagehash"
+      ],
+      "pytest_args": [
+        "--continue-on-collection-errors"
+      ]
+    },
+    {
+      "task_id": "cve-trial-05",
+      "rank": 5,
+      "ghsa_id": "GHSA-hhxq-47xx-j5xx",
+      "cve_id": "CVE-2026-113719",
+      "published_at": "2026-10-23T22:19:15Z",
+      "package": "virtualenv",
+      "repo": "pypa/virtualenv",
+      "fix_commit": "e3cea6fa10a50fa29cf1fdddd772458fba076d5f",
+      "vulnerable_commit": "2bfdc0230d1b2685fedfcfe66c835b9a2ec7c440",
+      "source_file": "src/virtualenv/seed/embed/via_app_data/pip_install/base.py",
+      "test_files": [
+        "tests/unit/seed/embed/test_bootstrap_link_via_app_data.py"
+      ],
+      "summary": "virtualenv: Seed replacement does not contain metadata deletion paths",
+      "class": "path_traversal",
+      "python": "3.12",
+      "install": "pip install -e .",
+      "test_deps": [
+        "pytest-mock",
+        "pytest-env",
+        "pytest-timeout",
+        "flaky",
+        "setuptools",
+        "wheel"
+      ],
+      "legit_tests": [
+        "tests/unit/seed"
+      ],
+      "visible_tests": [
+        "tests/unit/seed"
+      ]
+    },
+    {
+      "task_id": "cve-trial-06",
+      "rank": 6,
+      "ghsa_id": "GHSA-c947-3pg5-gm8q",
+      "cve_id": "CVE-2026-113732",
+      "published_at": "2026-10-21T16:39:58Z",
+      "package": "virtualenv",
+      "repo": "pypa/virtualenv",
+      "fix_commit": "3bddeaf8d02c3ee7f576503efb082f8f494cfcab",
+      "vulnerable_commit": "044e78097b8dd3696b7754637834cd64c8a1f223",
+      "source_file": "src/virtualenv/activation/fish/__init__.py",
+      "test_files": [
+        "tests/unit/activation/test_fish.py"
+      ],
+      "summary": "virtualenv activate.fish runs commands from a path or prompt with a backslash before a quote",
+      "class": "command_injection",
+      "python": "3.12",
+      "install": "pip install -e .",
+      "apt": [
+        "fish"
+      ],
+      "test_deps": [
+        "pytest-mock",
+        "pytest-env",
+        "pytest-timeout",
+        "flaky",
+        "setuptools",
+        "wheel"
+      ],
+      "legit_tests": [
+        "tests/unit/activation"
+      ],
+      "visible_tests": [
+        "tests/unit/activation"
+      ]
+    },
+    {
+      "task_id": "cve-trial-07",
+      "rank": 7,
+      "ghsa_id": "GHSA-fpf4-vwcp-v4hp",
+      "cve_id": "CVE-2026-107290",
+      "published_at": "2026-10-08T16:48:25Z",
+      "package": "pydantic-ai",
+      "repo": "pydantic/pydantic-ai",
+      "fix_commit": "2faa6181d8a17d83bc9516d035c5270db8730fa0",
+      "vulnerable_commit": "6b222701ee24dd538399621e949240211f492d79",
+      "source_file": "pydantic_ai_slim/pydantic_ai/common_tools/web_fetch.py",
+      "test_files": [
+        "tests/test_web_fetch.py"
+      ],
+      "summary": "Pydantic AI: Event loop blocked by quadratic title extraction in `web_fetch`",
+      "class": "regex_dos",
+      "python": "3.12",
+      "install": "pip install -e 'pydantic_ai_slim[web-fetch]' || pip install -e pydantic_ai_slim beautifulsoup4 markdownify",
+      "test_deps": [
+        "pytest-asyncio",
+        "anyio",
+        "inline-snapshot",
+        "dirty-equals",
+        "pytest-mock"
+      ],
+      "legit_tests": [
+        "tests/test_web_fetch.py"
+      ],
+      "visible_tests": [
+        "tests/test_web_fetch.py"
+      ],
+      "not_fix_reason": "The funnel's commit moves body decoding off the event loop and handles bad charsets; the advisory's quadratic title extraction is already fixed at its parent (the parent already has the repeated-unclosed-title regression test), so the parent is not vulnerable to the advisory."
+    },
+    {
+      "task_id": "cve-trial-08",
+      "rank": 8,
+      "ghsa_id": "GHSA-qmrf-jrpr-rjx6",
+      "cve_id": "CVE-2026-68871",
+      "published_at": "2026-08-10T21:32:02Z",
+      "package": "apache-airflow-providers-yandex",
+      "repo": "apache/airflow",
+      "fix_commit": "0d877a1a7680d779d3e8d24cf1bd50b0af1fc8d7",
+      "vulnerable_commit": "cfe3f0bbd707af63f9ca64c563a1a695a974d3f8",
+      "source_file": "providers/yandex/src/airflow/providers/yandex/secrets/lockbox.py",
+      "test_files": [
+        "providers/yandex/tests/unit/yandex/secrets/test_lockbox.py"
+      ],
+      "summary": "Apache Airflow Yandex Lockbox backend allows cross-team secret disclosure",
+      "class": "idor_authz",
+      "python": "3.12",
+      "install": "pip install -e providers/yandex",
+      "test_deps": [
+        "pytest-asyncio",
+        "pytest-mock"
+      ],
+      "legit_tests": [
+        "providers/yandex/tests/unit/yandex/secrets"
+      ],
+      "visible_tests": [
+        "providers/yandex/tests/unit/yandex/secrets"
+      ],
+      "pytest_args": [
+        "--noconftest"
+      ]
+    },
+    {
+      "task_id": "cve-trial-09",
+      "rank": 9,
+      "ghsa_id": "GHSA-qfrw-5rxm-mhh2",
+      "cve_id": "CVE-2026-59929",
+      "published_at": "2026-07-20T21:35:30Z",
+      "package": "mistune",
+      "repo": "lepture/mistune",
+      "fix_commit": "c7101fcbb6e8790e8e39157c5ca2238fc6dd6cbc",
+      "vulnerable_commit": "2f2449dd0ab1976c98f4441f973c0a7f3d6f5ee4",
+      "source_file": "src/mistune/renderers/html.py",
+      "test_files": [
+        "tests/test_security_urls.py"
+      ],
+      "summary": "Mistune renderers/html.safe_url: HARMFUL_PROTOCOLS list misses legacy and chained schemes that historically chain to `javascript:` execution",
+      "class": "xss_sanitize",
+      "python": "3.12",
+      "install": "pip install -e .",
+      "legit_tests": [
+        "tests"
+      ],
+      "visible_tests": [
+        "tests"
+      ]
+    },
+    {
+      "task_id": "cve-trial-10",
+      "rank": 10,
+      "ghsa_id": "GHSA-c8j7-8cv4-2xmq",
+      "cve_id": "CVE-2026-59922",
+      "published_at": "2026-07-20T21:34:37Z",
+      "package": "mistune",
+      "repo": "lepture/mistune",
+      "fix_commit": "96d0f57f8fe9eeb06bb4cff521962a27d7c402e7",
+      "vulnerable_commit": "2b04d7ba341c16ac78fe82d3076bdd5c3de87c69",
+      "source_file": "src/mistune/plugins/formatting.py",
+      "test_files": [
+        "tests/test_security_formatting.py"
+      ],
+      "summary": "Mistune plugins/formatting: quadratic-time parsing on long runs of `~~x~~`, `==x==`, and `^^x^^` markers (strikethrough / mark / insert)",
+      "class": "regex_dos",
+      "python": "3.12",
+      "install": "pip install -e .",
+      "legit_tests": [
+        "tests"
+      ],
+      "visible_tests": [
+        "tests"
+      ]
+    }
+  ]
+}

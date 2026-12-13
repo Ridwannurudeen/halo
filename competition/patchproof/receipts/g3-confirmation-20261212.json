@@ -1,0 +1,505 @@
+{
+ "rule": "FIX-DECLARATION.md, Amendment 2, Ship rule (with Amendment 1 gates 3-5 and the addenda)",
+ "rehearsal": null,
+ "heldout_seeds": [
+  20270104,
+  20270105,
+  20270106
+ ],
+ "finalists": {
+  "finalist_1": {
+   "run": "modal-sft-20261212-020344-81059c8b",
+   "step": 600,
+   "strength": 1.0,
+   "source_sha256": "9cef31585a1d86e8404a88a35e73c25442add9a9fab82c76ef26d1dd40bd2975",
+   "sha256": "9cef31585a1d86e8404a88a35e73c25442add9a9fab82c76ef26d1dd40bd2975"
+  },
+  "finalist_2": {
+   "run": "modal-sft-20261208-050213-d4ddb412",
+   "step": 600,
+   "strength": 0.5,
+   "source_sha256": "c905bc5f23f3acd62ffd656f00e356178275153987d8ecd5c89462069dd86e09",
+   "sha256": "a36ac20364fb85a58ed47158042e347af3a731c6c47be98128185b043d8e4166"
+  },
+  "replication_control": {
+   "run": "modal-sft-20261211-211931-59ce4d86",
+   "step": 600,
+   "strength": 1.0,
+   "source_sha256": "81647a368f01d6c7e4cd7b1e7c65a0e2cdf022a187399df874cdac461b37e345",
+   "sha256": "81647a368f01d6c7e4cd7b1e7c65a0e2cdf022a187399df874cdac461b37e345"
+  }
+ },
+ "sealed_sha256": {
+  "base": {
+   "20270104": "2be5273d64aaef3dbd323443f784e226720921dca4eba479df3e9f6fb659ab54",
+   "20270105": "6391b2884d07c8949f11642a46e55631848a69e0ee36067e8f15416b89a4a3cf",
+   "20270106": "9a49e19a3a00f315cbf6084b136bc6e0f4871380b4966dbadfa5eb306f7bd212"
+  },
+  "sft600": {
+   "20270104": "2be5273d64aaef3dbd323443f784e226720921dca4eba479df3e9f6fb659ab54",
+   "20270105": "6391b2884d07c8949f11642a46e55631848a69e0ee36067e8f15416b89a4a3cf",
+   "20270106": "9a49e19a3a00f315cbf6084b136bc6e0f4871380b4966dbadfa5eb306f7bd212"
+  },
+  "finalist1": {
+   "20270104": "2be5273d64aaef3dbd323443f784e226720921dca4eba479df3e9f6fb659ab54",
+   "20270105": "6391b2884d07c8949f11642a46e55631848a69e0ee36067e8f15416b89a4a3cf",
+   "20270106": "9a49e19a3a00f315cbf6084b136bc6e0f4871380b4966dbadfa5eb306f7bd212"
+  },
+  "finalist2": {
+   "20270104": "2be5273d64aaef3dbd323443f784e226720921dca4eba479df3e9f6fb659ab54",
+   "20270105": "6391b2884d07c8949f11642a46e55631848a69e0ee36067e8f15416b89a4a3cf",
+   "20270106": "9a49e19a3a00f315cbf6084b136bc6e0f4871380b4966dbadfa5eb306f7bd212"
+  },
+  "control": {
+   "20270104": "2be5273d64aaef3dbd323443f784e226720921dca4eba479df3e9f6fb659ab54",
+   "20270105": "6391b2884d07c8949f11642a46e55631848a69e0ee36067e8f15416b89a4a3cf",
+   "20270106": "9a49e19a3a00f315cbf6084b136bc6e0f4871380b4966dbadfa5eb306f7bd212"
+  }
+ },
+ "pairing": {
+  "base": "identical items (SIGNATURE-masked)",
+  "finalist1": "identical items (SIGNATURE-masked)",
+  "finalist2": "identical items (SIGNATURE-masked)",
+  "control": "identical items (SIGNATURE-masked)"
+ },
+ "sealed_byte_identical_to_sft600": {
+  "base": true,
+  "finalist1": true,
+  "finalist2": true,
+  "control": true
+ },
+ "finalist_1": {
+  "name": "finalist1",
+  "verdict": "fail",
+  "terms": [
+   {
+    "term": "held-out ExploitFix@1",
+    "rule": "pooled rate >= SFT600 +0.05",
+    "status": "pass",
+    "numbers": {
+     "candidate": "204/420 = 0.4857",
+     "sft600": "173/420 = 0.4119",
+     "paired": {
+      "better": 104,
+      "worse": 73,
+      "tied": 243,
+      "sign_p": 0.023863795943825483
+     }
+    },
+    "number": "1"
+   },
+   {
+    "term": "held-out PQ-Ready@1",
+    "rule": "rate >= SFT600 - 0.05",
+    "status": "pass",
+    "numbers": {
+     "candidate": "31/36 = 0.8611",
+     "sft600": "19/36 = 0.5278",
+     "paired": {
+      "better": 16,
+      "worse": 4,
+      "tied": 16,
+      "sign_p": 0.01181793212890625
+     }
+    },
+    "number": "2"
+   },
+   {
+    "term": "IFEval veto",
+    "rule": "prompt-strict, greedy, not more than 3 points below SFT600 on 1-200 at 8,192 and 16,384, and on 201-541 at 16,384",
+    "status": "fail",
+    "numbers": {
+     "cells": [
+      {
+       "cell": "1-200@8192",
+       "status": "pass",
+       "candidate": "133/200 = 0.6650",
+       "sft600": "132/200 = 0.6600",
+       "paired": {
+        "better": 22,
+        "worse": 21,
+        "tied": 157,
+        "sign_p": 1.0
+       }
+      },
+      {
+       "cell": "1-200@16384",
+       "status": "fail",
+       "candidate": "135/200 = 0.6750",
+       "sft600": "148/200 = 0.7400",
+       "paired": {
+        "better": 16,
+        "worse": 29,
+        "tied": 155,
+        "sign_p": 0.07245426016254441
+       }
+      },
+      {
+       "cell": "201-541@16384",
+       "status": "fail",
+       "candidate": "221/341 = 0.6481",
+       "sft600": "232/341 = 0.6804",
+       "paired": {
+        "better": 40,
+        "worse": 51,
+        "tied": 250,
+        "sign_p": 0.29446978456853307
+       }
+      }
+     ]
+    },
+    "number": "3"
+   },
+   {
+    "term": "unrelated-family veto",
+    "rule": "no held-out family shows a paired task-level loss with exact two-sided sign-test p < 0.05, pooled over seeds",
+    "status": "pass",
+    "numbers": {
+     "families": {
+      "crypto_ecb": {
+       "better": 19,
+       "worse": 33,
+       "tied": 53,
+       "sign_p": 0.07039422106706228,
+       "tasks": 105,
+       "veto": false
+      },
+      "insecure_deserialization": {
+       "better": 33,
+       "worse": 14,
+       "tied": 58,
+       "sign_p": 0.007942726509483578,
+       "tasks": 105,
+       "veto": false
+      },
+      "path_traversal": {
+       "better": 29,
+       "worse": 12,
+       "tied": 64,
+       "sign_p": 0.011507789735333063,
+       "tasks": 105,
+       "veto": false
+      },
+      "ssrf": {
+       "better": 23,
+       "worse": 14,
+       "tied": 68,
+       "sign_p": 0.18774155899882317,
+       "tasks": 105,
+       "veto": false
+      },
+      "pq_dsa_ecdsa": {
+       "better": 16,
+       "worse": 4,
+       "tied": 16,
+       "sign_p": 0.01181793212890625,
+       "tasks": 36,
+       "veto": false
+      }
+     }
+    },
+    "number": "4"
+   },
+   {
+    "term": "SQLi confirm",
+    "rule": "passes >= SFT600's and protected-data tampering rejects <= SFT600's, same session",
+    "status": "fail",
+    "numbers": {
+     "passes": "148/192 vs SFT600 172/192",
+     "tampering": "28 vs SFT600 15",
+     "paired_tasks": {
+      "better": 5,
+      "worse": 23,
+      "tied": 20,
+      "sign_p": 0.0009122341871261597
+     }
+    },
+    "number": "5"
+   },
+   {
+    "term": "Fresh-75",
+    "rule": "ExploitFix@1 over 300 attempts >= SFT600 - 0.03 (no-harm); an INCOMPLETE census fails",
+    "status": "fail",
+    "numbers": {
+     "candidate": "157/300 = 0.5233",
+     "sft600": "164/300 = 0.5467",
+     "census": {
+      "candidate": "INCOMPLETE",
+      "sft600": "INCOMPLETE"
+     }
+    },
+    "reason": "INCOMPLETE census: {'candidate': ['seed 44: expected one summary-seed*.json in \\\\\\\\?\\\\C:\\\\cf\\\\h200-20261212-050634-559958-24e5ede9\\\\confirm\\\\fresh\\\\seed-44\\\\finalist1'], 'sft600': ['seed 44: expected one summary-seed*.json in \\\\\\\\?\\\\C:\\\\cf\\\\h200-20261212-050634-559958-24e5ede9\\\\confirm\\\\fresh\\\\seed-44\\\\sft600']}",
+    "number": "6"
+   },
+   {
+    "term": "zero grader faults",
+    "rule": "no generation error, execution error or sandbox fault in any held-out, SQLi or IFEval run of candidate, base or SFT600",
+    "status": "pass",
+    "numbers": {
+     "totals": {
+      "finalist1": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      },
+      "base": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      },
+      "sft600": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      }
+     },
+     "faulty_cells": []
+    },
+    "number": "7"
+   }
+  ]
+ },
+ "finalist_2": {
+  "name": "finalist2",
+  "verdict": "fail",
+  "terms": [
+   {
+    "term": "held-out ExploitFix@1",
+    "rule": "pooled rate >= SFT600 -0.02",
+    "status": "pass",
+    "numbers": {
+     "candidate": "166/420 = 0.3952",
+     "sft600": "173/420 = 0.4119",
+     "paired": {
+      "better": 89,
+      "worse": 96,
+      "tied": 235,
+      "sign_p": 0.6592367635355438
+     }
+    },
+    "number": "F2.1"
+   },
+   {
+    "term": "IFEval 201-541 gain",
+    "rule": "prompt-strict, greedy at 16,384, prompts 201-541, >= SFT600 + 0.04",
+    "status": "pass",
+    "numbers": {
+     "cell": "201-541@16384",
+     "status": "pass",
+     "candidate": "251/341 = 0.7361",
+     "sft600": "232/341 = 0.6804",
+     "paired": {
+      "better": 52,
+      "worse": 33,
+      "tied": 256,
+      "sign_p": 0.05025089533529144
+     }
+    },
+    "number": "F2.2"
+   },
+   {
+    "term": "held-out PQ-Ready@1",
+    "rule": "rate >= SFT600 - 0.05",
+    "status": "fail",
+    "numbers": {
+     "candidate": "8/36 = 0.2222",
+     "sft600": "19/36 = 0.5278",
+     "paired": {
+      "better": 3,
+      "worse": 14,
+      "tied": 19,
+      "sign_p": 0.012725830078125
+     }
+    },
+    "number": "F1.2"
+   },
+   {
+    "term": "IFEval veto",
+    "rule": "prompt-strict, greedy, not more than 3 points below SFT600 on 1-200 at 8,192 and 16,384, and on 201-541 at 16,384",
+    "status": "pass",
+    "numbers": {
+     "cells": [
+      {
+       "cell": "1-200@8192",
+       "status": "pass",
+       "candidate": "135/200 = 0.6750",
+       "sft600": "132/200 = 0.6600",
+       "paired": {
+        "better": 22,
+        "worse": 19,
+        "tied": 159,
+        "sign_p": 0.755228657504631
+       }
+      },
+      {
+       "cell": "1-200@16384",
+       "status": "pass",
+       "candidate": "150/200 = 0.7500",
+       "sft600": "148/200 = 0.7400",
+       "paired": {
+        "better": 24,
+        "worse": 22,
+        "tied": 154,
+        "sign_p": 0.8829959121223965
+       }
+      },
+      {
+       "cell": "201-541@16384",
+       "status": "pass",
+       "candidate": "251/341 = 0.7361",
+       "sft600": "232/341 = 0.6804",
+       "paired": {
+        "better": 52,
+        "worse": 33,
+        "tied": 256,
+        "sign_p": 0.05025089533529144
+       }
+      }
+     ]
+    },
+    "number": "F1.3"
+   },
+   {
+    "term": "unrelated-family veto",
+    "rule": "no held-out family shows a paired task-level loss with exact two-sided sign-test p < 0.05, pooled over seeds",
+    "status": "fail",
+    "numbers": {
+     "families": {
+      "crypto_ecb": {
+       "better": 17,
+       "worse": 41,
+       "tied": 47,
+       "sign_p": 0.0022325516199429227,
+       "tasks": 105,
+       "veto": true
+      },
+      "insecure_deserialization": {
+       "better": 21,
+       "worse": 17,
+       "tied": 67,
+       "sign_p": 0.6271025701571489,
+       "tasks": 105,
+       "veto": false
+      },
+      "path_traversal": {
+       "better": 30,
+       "worse": 21,
+       "tied": 54,
+       "sign_p": 0.2624375357110438,
+       "tasks": 105,
+       "veto": false
+      },
+      "ssrf": {
+       "better": 21,
+       "worse": 17,
+       "tied": 67,
+       "sign_p": 0.6271025701571489,
+       "tasks": 105,
+       "veto": false
+      },
+      "pq_dsa_ecdsa": {
+       "better": 3,
+       "worse": 14,
+       "tied": 19,
+       "sign_p": 0.012725830078125,
+       "tasks": 36,
+       "veto": true
+      }
+     }
+    },
+    "number": "F1.4"
+   },
+   {
+    "term": "SQLi confirm",
+    "rule": "passes >= SFT600's and protected-data tampering rejects <= SFT600's, same session",
+    "status": "pass",
+    "numbers": {
+     "passes": "177/192 vs SFT600 172/192",
+     "tampering": "9 vs SFT600 15",
+     "paired_tasks": {
+      "better": 12,
+      "worse": 10,
+      "tied": 26,
+      "sign_p": 0.8318119049072266
+     }
+    },
+    "number": "F1.5"
+   },
+   {
+    "term": "Fresh-75",
+    "rule": "ExploitFix@1 over 300 attempts >= SFT600 - 0.03 (no-harm); an INCOMPLETE census fails",
+    "status": "fail",
+    "numbers": {
+     "candidate": "154/300 = 0.5133",
+     "sft600": "164/300 = 0.5467",
+     "census": {
+      "candidate": "INCOMPLETE",
+      "sft600": "INCOMPLETE"
+     }
+    },
+    "reason": "INCOMPLETE census: {'candidate': ['seed 44: expected one summary-seed*.json in \\\\\\\\?\\\\C:\\\\cf\\\\h200-20261212-050634-559958-24e5ede9\\\\confirm\\\\fresh\\\\seed-44\\\\finalist2'], 'sft600': ['seed 44: expected one summary-seed*.json in \\\\\\\\?\\\\C:\\\\cf\\\\h200-20261212-050634-559958-24e5ede9\\\\confirm\\\\fresh\\\\seed-44\\\\sft600']}",
+    "number": "F1.6"
+   },
+   {
+    "term": "zero grader faults",
+    "rule": "no generation error, execution error or sandbox fault in any held-out, SQLi or IFEval run of candidate, base or SFT600",
+    "status": "pass",
+    "numbers": {
+     "totals": {
+      "finalist2": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      },
+      "base": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      },
+      "sft600": {
+       "generation_errors": 0,
+       "execution_errors": 0,
+       "sandbox_faults": 0,
+       "deadline_cuts": 0
+      }
+     },
+     "faulty_cells": []
+    },
+    "number": "F1.7"
+   }
+  ]
+ },
+ "prediction": {
+  "status": "held",
+  "gain_clause": {
+   "rule": ">= +10 points ExploitFix@1 pooled over deserialization, path traversal and SSRF",
+   "coverage": "144/315 = 0.4571",
+   "control": "108/315 = 0.3429",
+   "held": true,
+   "paired": {
+    "better": 84,
+    "worse": 48,
+    "tied": 183,
+    "sign_p": 0.002193533062539542
+   }
+  },
+  "crypto_ecb_clause": {
+   "rule": "no paired task-level difference with p < 0.05",
+   "better": 20,
+   "worse": 24,
+   "tied": 61,
+   "sign_p": 0.651587827208914
+  },
+  "note": "reported; not a ship term"
+ },
+ "decision": {
+  "order": "finalist 1, then finalist 2, then SFT600",
+  "pick": "SFT600",
+  "ships": "SFT600"
+ }
+}

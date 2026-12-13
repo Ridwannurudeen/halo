@@ -12,6 +12,7 @@ import re
 import statistics
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from contextlib import nullcontext
 from dataclasses import replace
 from functools import partial
 from typing import Any
@@ -60,6 +61,11 @@ _DRIVER_FAULT_KEY = "_driver_fault"
 EVAL_STATS_KEY = "_eval_stats"
 
 
+class EpisodeDeadline(Exception):
+    """An episode's wall-clock deadline passed before or during a request: the episode closes on what it earned,
+    graded as a request its own length broke, its stats marked ``deadline_cut``."""
+
+
 def _serialized_message(message: Message, include_reasoning: bool) -> dict[str, Any]:
     record = message.to_dict(include_thinking=include_reasoning)
     record.update({name: value for name in _SERIALIZED_TURN_FIELDS if (value := getattr(message, name)) is not None})
@@ -89,6 +95,25 @@ def trajectory_path(directory: str, *parts: str) -> str:
     return os.path.join(directory, f"{name}.jsonl")
 
 
+def episode_line(index: int, example_id: Any, group: Any, sample_index: int, sample: dict[str, Any]) -> str:
+    """One ``{"type": "episode"}`` JSONL line: sample ``sample_index`` of the ``index``-th example."""
+    rec: dict[str, Any] = {
+        "type": "episode",
+        "index": index,
+        "id": example_id,
+        "group": group,
+        "sample_index": sample_index,
+        "reward": sample.get("reward"),
+        "success": sample.get("success"),
+        GENERATION_ERROR_KEY: sample.get(GENERATION_ERROR_KEY),
+        "stats": sample.get("stats"),
+    }
+    traj = sample.get("trajectory")
+    if traj is not None:
+        rec.update(traj)
+    return json.dumps(rec, default=str) + "\n"
+
+
 def write_trajectories_jsonl(path: str, meta: dict[str, Any], results: list[dict[str, Any]]) -> int:
     """A ``{"type": "meta"}`` line, then one ``{"type": "episode"}`` line per sample (``collect_trajectories=True``);
     returns the episode count."""
@@ -98,21 +123,7 @@ def write_trajectories_jsonl(path: str, meta: dict[str, Any], results: list[dict
         fh.write(json.dumps({"type": "meta", **meta}, default=str) + "\n")
         for index, r in enumerate(results):
             for i, s in enumerate(r.get("samples", [])):
-                rec: dict[str, Any] = {
-                    "type": "episode",
-                    "index": index,
-                    "id": r.get("id"),
-                    "group": r.get("group"),
-                    "sample_index": i,
-                    "reward": s.get("reward"),
-                    "success": s.get("success"),
-                    GENERATION_ERROR_KEY: s.get(GENERATION_ERROR_KEY),
-                    "stats": s.get("stats"),
-                }
-                traj = s.get("trajectory")
-                if traj is not None:
-                    rec.update(traj)
-                fh.write(json.dumps(rec, default=str) + "\n")
+                fh.write(episode_line(index, r.get("id"), r.get("group"), i, s))
                 count += 1
     return count
 
@@ -266,10 +277,13 @@ async def run_episode(
     rollout: RolloutConfig,
     extra_body: dict[str, Any],
     seeds: Iterator[int] | None = None,
+    deadline: float | None = None,
 ) -> Trajectory:
     """``extra_body`` is laid over every request's body (:func:`resolve_eval_extra_body`), and each request takes the
     next of ``seeds`` as its ``seed`` where given. A generation lost past the retries closes the episode on what it
-    earned, stamped :data:`_DRIVER_FAULT_KEY` unless the request itself caused it."""
+    earned, stamped :data:`_DRIVER_FAULT_KEY` unless the request itself caused it. ``deadline``, a time on the
+    running loop's clock, bounds every request: past it none is sent and a running one is cut
+    (:class:`EpisodeDeadline`). A tool step already running finishes first, and the close still grades."""
     context, effort = _bind_eval_effort(env, prompt, context, rollout)
 
     async def request_turn(
@@ -278,7 +292,16 @@ async def run_episode(
         # One seed per request: engines key their noise on seed and position, so a seed shared by an episode's turns
         # would repeat noise wherever two turns sample the same positions.
         body = extra_body if seeds is None else {**extra_body, "seed": next(seeds)}
-        return await _request_turn(client, env, body, messages, turn, turn_effort)
+        if deadline is not None and asyncio.get_running_loop().time() >= deadline:
+            raise EpisodeDeadline("the episode deadline passed before the request")
+        try:
+            async with asyncio.timeout_at(deadline) as scope:
+                return await _request_turn(client, env, body, messages, turn, turn_effort)
+        except TimeoutError as exc:
+            # Only the deadline's own expiry: any other TimeoutError is the request's.
+            if scope.expired():
+                raise EpisodeDeadline("the episode deadline passed during the request") from exc
+            raise
 
     played = await play_episode(
         env,
@@ -291,9 +314,10 @@ async def run_episode(
         keep_lost=lambda exc: True,
     )
     traj, lost = played.trajectory, played.lost_turn
-    # A request the episode's own length broke (the served context, ``request_timeout`` on every client retry)
-    # is graded on what it earned; any other failure is the driver's, and the sample carries no verdict.
-    request_fault = isinstance(lost, APITimeoutError) or (
+    # A request the episode's own length broke (the served context, ``request_timeout`` on every client retry, the
+    # episode deadline) is graded on what it earned; any other failure is the driver's, and the sample carries no
+    # verdict.
+    request_fault = isinstance(lost, (APITimeoutError, EpisodeDeadline)) or (
         isinstance(lost, APIStatusError) and is_context_overflow(lost.status_code, lost.message)
     )
     if lost is not None and not request_fault:
@@ -305,6 +329,7 @@ async def run_episode(
         "completion_tokens": played.generated,
         "length_capped": any(turn.finish_reason == FINISH_REASON_LENGTH for turn in played.turns),
         "empty_turns": traj.info.get(EMPTY_TURNS_KEY, 0),
+        "deadline_cut": isinstance(lost, EpisodeDeadline),
     }
     return traj
 
@@ -341,10 +366,14 @@ async def collect_results(
     collect_trajectories: bool = False,
     include_reasoning: bool = False,
     seed: int | None = None,
+    episode_deadline_s: float | None = None,
+    partial_path: str | None = None,
 ) -> list[dict[str, Any]]:
     """One ``{"group", "id", "samples"}`` result per example. The trainer's turn-cap gate (:func:`efforts_by_level`)
     runs first, so a bad level refuses the run up front, and a ``seed`` in ``HALO_EVAL_EXTRA_BODY`` raises when
-    ``num_samples > 1`` or beside ``seed``, which seeds each request by :func:`resolve_request_seed`."""
+    ``num_samples > 1`` or beside ``seed``, which seeds each request by :func:`resolve_request_seed`. Each episode may
+    run ``episode_deadline_s`` seconds from its start (:func:`run_episode`'s ``deadline``). ``partial_path`` gets
+    each sample's :func:`episode_line` as the sample finishes, flushed, so a run killed midway keeps what finished."""
     efforts_by_level(
         env,
         max_tokens=rollout.max_tokens,
@@ -366,31 +395,49 @@ async def collect_results(
         )
     tasks = [task_prompt(example["prompt"]) for example in examples]
     semaphore = asyncio.Semaphore(max_workers)
+    if partial_path is not None:
+        os.makedirs(os.path.dirname(os.path.abspath(partial_path)), exist_ok=True)
 
-    async def sample(row: int, index: int, example: dict[str, Any], task: Any) -> dict[str, Any]:
-        seeds = None if seed is None else (resolve_request_seed(seed, row, index, n) for n in itertools.count())
-        # Isolated: an escaping exception would cancel the sibling tasks in the gather.
-        try:
-            async with semaphore:
-                traj = await run_episode(
-                    env, task, example["context"], client, rollout=rollout, extra_body=extra_body, seeds=seeds
-                )
-            rec = _sample_record(env, traj, success_threshold)
-            if collect_trajectories:
-                rec["trajectory"] = serialize_trajectory(traj, include_reasoning)
+    with open(partial_path, "w") if partial_path is not None else nullcontext() as partial:
+
+        async def sample(row: int, index: int, example: dict[str, Any], task: Any) -> dict[str, Any]:
+            seeds = None if seed is None else (resolve_request_seed(seed, row, index, n) for n in itertools.count())
+            # Isolated: an escaping exception would cancel the sibling tasks in the gather.
+            try:
+                async with semaphore:
+                    # Counted from the episode's start, once it holds a worker slot.
+                    deadline = (
+                        None if episode_deadline_s is None else asyncio.get_running_loop().time() + episode_deadline_s
+                    )
+                    traj = await run_episode(
+                        env,
+                        task,
+                        example["context"],
+                        client,
+                        rollout=rollout,
+                        extra_body=extra_body,
+                        seeds=seeds,
+                        deadline=deadline,
+                    )
+                rec = _sample_record(env, traj, success_threshold)
+                if collect_trajectories:
+                    rec["trajectory"] = serialize_trajectory(traj, include_reasoning)
+            except Exception as e:  # one bad episode must not sink the batch
+                reason = describe_exception(e)
+                logger.warning(f"Eval episode failed (id={example.get('id')}): {reason}")
+                rec = {"reward": 0.0, "success": False, "stats": {}, "error": reason}
+            if partial is not None:
+                partial.write(episode_line(row, example.get("id"), example.get("group"), index, rec))
+                partial.flush()
             return rec
-        except Exception as e:  # one bad episode must not sink the batch
-            reason = describe_exception(e)
-            logger.warning(f"Eval episode failed (id={example.get('id')}): {reason}")
-            return {"reward": 0.0, "success": False, "stats": {}, "error": reason}
 
-    async def one(row: int, example: dict[str, Any], task: Any) -> dict[str, Any]:
-        samples = await asyncio.gather(*[sample(row, index, example, task) for index in range(num_samples)])
-        return {"group": example.get("group"), "id": example.get("id"), "samples": samples}
+        async def one(row: int, example: dict[str, Any], task: Any) -> dict[str, Any]:
+            samples = await asyncio.gather(*[sample(row, index, example, task) for index in range(num_samples)])
+            return {"group": example.get("group"), "id": example.get("id"), "samples": samples}
 
-    return await asyncio.gather(
-        *[one(row, example, task) for row, (example, task) in enumerate(zip(examples, tasks, strict=True))]
-    )
+        return await asyncio.gather(
+            *[one(row, example, task) for row, (example, task) in enumerate(zip(examples, tasks, strict=True))]
+        )
 
 
 def _mean_or_nan(values: Iterable[float]) -> float:

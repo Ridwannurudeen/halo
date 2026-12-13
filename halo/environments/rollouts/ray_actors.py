@@ -276,6 +276,7 @@ class EnvironmentActor:
                 describe_exception(e),
                 latency=time.time() - start,
                 requests_expired_in_sync=sync_expiries.count,
+                metrics=getattr(e, "rollout_metrics", {}),
             )
 
     async def _play_episode(

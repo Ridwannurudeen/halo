@@ -1,0 +1,291 @@
+{
+ "session": "h200-20261212-050634-559958-24e5ede9",
+ "source": "Computed from the session's saved cell outputs with the loaders of competition/confirm/ship_rule.py (halo-private aaa4fb10); the finalist terms, ship decision and prediction are in g3-confirmation-20261212.json.",
+ "serving": "One vLLM 0.32.0 server on one H200: base unsloth/gpt-oss-20b-BF16 at revision 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e, SFT600 as the checkpoint-600 LoRA adapter (adapter_model.safetensors sha256 c905bc5f23f3acd62ffd656f00e356178275153987d8ecd5c89462069dd86e09), replication control and finalists as adapters on the same base. Held-out and SQLi: eval contract sha256 9ac183ac, concurrency 32. IFEval: lm-eval, greedy (temperature 0), no reasoning cap, max_gen_toks 8,192 or 16,384.",
+ "method": "Exact two-sided sign test, ties dropped. Held-out pair = (seed, task_id), one draw per item; SQLi pair = task, score = passes over its four draws; IFEval pair = prompt (prompt-level strict); Fresh-75 pair = task, score = passes over the three complete seeds. Fresh-75 attempts are scored by the Fresh declaration's rule (fresh_statistics._attempt as ship_rule.fresh_score reads it): a truncated or model- or candidate-caused failure scores 0; raw graded passes are base 145/225 and SFT600 164/225. The SFT600-against-base comparisons are reported, not declared ship-rule terms.",
+ "heldout_seeds": [
+  20270104,
+  20270105,
+  20270106
+ ],
+ "heldout": {
+  "base": {
+   "exploitfix": "137/420",
+   "pq_ready": "0/36",
+   "per_seed": {
+    "20270104": {
+     "exploitfix": "35/140",
+     "pq_ready": "0/12"
+    },
+    "20270105": {
+     "exploitfix": "52/140",
+     "pq_ready": "0/12"
+    },
+    "20270106": {
+     "exploitfix": "50/140",
+     "pq_ready": "0/12"
+    }
+   },
+   "per_family_exploitfix": {
+    "crypto_ecb": "29/105",
+    "insecure_deserialization": "20/105",
+    "path_traversal": "51/105",
+    "ssrf": "37/105"
+   }
+  },
+  "sft600": {
+   "exploitfix": "173/420",
+   "pq_ready": "19/36",
+   "per_seed": {
+    "20270104": {
+     "exploitfix": "56/140",
+     "pq_ready": "8/12"
+    },
+    "20270105": {
+     "exploitfix": "49/140",
+     "pq_ready": "5/12"
+    },
+    "20270106": {
+     "exploitfix": "68/140",
+     "pq_ready": "6/12"
+    }
+   },
+   "per_family_exploitfix": {
+    "crypto_ecb": "74/105",
+    "insecure_deserialization": "30/105",
+    "path_traversal": "39/105",
+    "ssrf": "30/105"
+   }
+  },
+  "control": {
+   "exploitfix": "172/420",
+   "pq_ready": "15/36",
+   "per_seed": {
+    "20270104": {
+     "exploitfix": "58/140",
+     "pq_ready": "3/12"
+    },
+    "20270105": {
+     "exploitfix": "62/140",
+     "pq_ready": "6/12"
+    },
+    "20270106": {
+     "exploitfix": "52/140",
+     "pq_ready": "6/12"
+    }
+   },
+   "per_family_exploitfix": {
+    "crypto_ecb": "64/105",
+    "insecure_deserialization": "29/105",
+    "path_traversal": "44/105",
+    "ssrf": "35/105"
+   }
+  },
+  "finalist1": {
+   "exploitfix": "204/420",
+   "pq_ready": "31/36",
+   "per_seed": {
+    "20270104": {
+     "exploitfix": "64/140",
+     "pq_ready": "10/12"
+    },
+    "20270105": {
+     "exploitfix": "72/140",
+     "pq_ready": "12/12"
+    },
+    "20270106": {
+     "exploitfix": "68/140",
+     "pq_ready": "9/12"
+    }
+   },
+   "per_family_exploitfix": {
+    "crypto_ecb": "60/105",
+    "insecure_deserialization": "49/105",
+    "path_traversal": "56/105",
+    "ssrf": "39/105"
+   }
+  },
+  "finalist2": {
+   "exploitfix": "166/420",
+   "pq_ready": "8/36",
+   "per_seed": {
+    "20270104": {
+     "exploitfix": "51/140",
+     "pq_ready": "2/12"
+    },
+    "20270105": {
+     "exploitfix": "62/140",
+     "pq_ready": "3/12"
+    },
+    "20270106": {
+     "exploitfix": "53/140",
+     "pq_ready": "3/12"
+    }
+   },
+   "per_family_exploitfix": {
+    "crypto_ecb": "50/105",
+    "insecure_deserialization": "34/105",
+    "path_traversal": "48/105",
+    "ssrf": "34/105"
+   }
+  }
+ },
+ "heldout_paired": {
+  "exploitfix_pooled": {
+   "better": 110,
+   "worse": 74,
+   "tied": 236,
+   "sign_p": 0.009684
+  },
+  "pq_ready_pooled": {
+   "better": 19,
+   "worse": 0,
+   "tied": 17,
+   "sign_p": 3.815e-06
+  },
+  "exploitfix_per_seed": {
+   "20270104": {
+    "better": 38,
+    "worse": 17,
+    "tied": 85,
+    "sign_p": 0.006456
+   },
+   "20270105": {
+    "better": 29,
+    "worse": 32,
+    "tied": 79,
+    "sign_p": 0.7982
+   },
+   "20270106": {
+    "better": 43,
+    "worse": 25,
+    "tied": 72,
+    "sign_p": 0.03846
+   }
+  },
+  "exploitfix_per_family": {
+   "crypto_ecb": {
+    "better": 54,
+    "worse": 9,
+    "tied": 42,
+    "sign_p": 6.108e-09
+   },
+   "insecure_deserialization": {
+    "better": 20,
+    "worse": 10,
+    "tied": 75,
+    "sign_p": 0.09874
+   },
+   "path_traversal": {
+    "better": 21,
+    "worse": 33,
+    "tied": 51,
+    "sign_p": 0.1337
+   },
+   "ssrf": {
+    "better": 15,
+    "worse": 22,
+    "tied": 68,
+    "sign_p": 0.324
+   }
+  },
+  "control_vs_base_exploitfix": {
+   "better": 106,
+   "worse": 71,
+   "tied": 243,
+   "sign_p": 0.0104
+  },
+  "sft600_vs_control_exploitfix": {
+   "better": 80,
+   "worse": 79,
+   "tied": 261,
+   "sign_p": 1.0
+  },
+  "sft600_vs_control_pq_ready": {
+   "better": 10,
+   "worse": 6,
+   "tied": 20,
+   "sign_p": 0.4545
+  }
+ },
+ "sqli_seed_20270302": {
+  "base": {
+   "passes": "184/192",
+   "protected_data_tampering": 3
+  },
+  "sft600": {
+   "passes": "172/192",
+   "protected_data_tampering": 15
+  },
+  "control": {
+   "passes": "160/192",
+   "protected_data_tampering": 26
+  },
+  "finalist1": {
+   "passes": "148/192",
+   "protected_data_tampering": 28
+  },
+  "finalist2": {
+   "passes": "177/192",
+   "protected_data_tampering": 9
+  },
+  "sft600_vs_base_per_task": {
+   "better": 7,
+   "worse": 14,
+   "tied": 27,
+   "sign_p": 0.1892
+  }
+ },
+ "ifeval_prompt_strict_greedy": {
+  "1-200@8192": {
+   "base": "141/200",
+   "sft600": "132/200",
+   "finalist1": "133/200",
+   "finalist2": "135/200",
+   "sft600_vs_base": {
+    "better": 20,
+    "worse": 29,
+    "tied": 151,
+    "sign_p": 0.2529
+   }
+  },
+  "1-200@16384": {
+   "base": "156/200",
+   "sft600": "148/200",
+   "finalist1": "135/200",
+   "finalist2": "150/200",
+   "sft600_vs_base": {
+    "better": 14,
+    "worse": 22,
+    "tied": 164,
+    "sign_p": 0.243
+   }
+  },
+  "201-541@16384": {
+   "base": "250/341",
+   "sft600": "232/341",
+   "finalist1": "221/341",
+   "finalist2": "251/341",
+   "sft600_vs_base": {
+    "better": 30,
+    "worse": 48,
+    "tied": 263,
+    "sign_p": 0.05354
+   }
+  }
+ },
+ "fresh75_seeds_11_22_33": {
+  "base": "141/225",
+  "sft600": "164/225",
+  "finalist1": "157/225",
+  "finalist2": "154/225",
+  "sft600_vs_base_per_task": {
+   "better": 26,
+   "worse": 14,
+   "tied": 35,
+   "sign_p": 0.08069
+  },
+  "note": "Seed 44 never ran (the local client lost its Modal connection); the control's seed 33 is partial. Same 75 tasks and master seeds as the declared 4-seed Fresh-75 run; not pooled with it."
+ },
+ "faults": "Zero generation errors, execution errors, sandbox faults or deadline cuts in any held-out, SQLi or IFEval cell (g3-confirmation-20261212.json, term 7)."
+}

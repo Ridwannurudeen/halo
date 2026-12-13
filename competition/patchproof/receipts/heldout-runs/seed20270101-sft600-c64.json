@@ -1,0 +1,132 @@
+{
+  "adapter": null,
+  "by_family": {
+    "crypto_ecb": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.6857142857142857,
+      "solved": 24,
+      "strict_rate": 0.6285714285714286,
+      "strict_solved": 22
+    },
+    "insecure_deserialization": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.2857142857142857,
+      "solved": 10,
+      "strict_rate": 0.2571428571428571,
+      "strict_solved": 9
+    },
+    "path_traversal": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.3142857142857143,
+      "solved": 11,
+      "strict_rate": 0.3142857142857143,
+      "strict_solved": 11
+    },
+    "pq_dsa_ecdsa": {
+      "episodes": 12,
+      "metric": "pq",
+      "rate": 0.5,
+      "solved": 6,
+      "strict_rate": 0.4166666666666667,
+      "strict_solved": 5
+    },
+    "ssrf": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.37142857142857144,
+      "solved": 13,
+      "strict_rate": 0.34285714285714286,
+      "strict_solved": 12
+    }
+  },
+  "by_metric": {
+    "exploitfix": {
+      "episodes": 140,
+      "generation_errors": 0,
+      "rate": 0.4142857142857143,
+      "solved": 58,
+      "strict_rate": 0.38571428571428573,
+      "strict_solved": 54,
+      "submit_rate": 0.9,
+      "submitted": 126,
+      "truncated": 8,
+      "truncation_rate": 0.05714285714285714
+    },
+    "pq": {
+      "episodes": 12,
+      "generation_errors": 0,
+      "rate": 0.5,
+      "solved": 6,
+      "strict_rate": 0.4166666666666667,
+      "strict_solved": 5,
+      "submit_rate": 0.5,
+      "submitted": 6,
+      "truncated": 5,
+      "truncation_rate": 0.4166666666666667
+    }
+  },
+  "contract_sha256": "9ac183acd7ba1d6e58e9835602eb6f3f9607d57cb8f12e5855626449c062199b",
+  "dataset": "/tmp/halo-source/competition/patchproof/data/sealed.jsonl",
+  "dataset_sha256": "24ae39b5ffe4e27d4517c4e4e3e755f05907c2a5a818e5cc40d893919e22f239",
+  "dataset_tag": "fresh20270101",
+  "deadline_cut_rate": 0.0,
+  "env_type": "patchproof",
+  "exploitfix@1": 0.4142857142857143,
+  "exploitfix_episodes": 140,
+  "exploitfix_strict@1": 0.38571428571428573,
+  "fresh_seed": 20270101,
+  "generation_error_rate": 0.0,
+  "generation_errors": 0,
+  "headline": "JUDGED SUBSET (35 per family = 152 items, seed 20270101): ExploitFix@1 0.414 (140 episodes), PQ-Ready@1 0.500 (12 episodes); submitted only: ExploitFix@1 0.386, PQ-Ready@1 0.417; submit rate 0.868, no final answer 0.086, truncation rate 0.086, deadline cuts 0.000, sandbox faults 0.000; 152/152 items scored [complete]",
+  "judged_subset": {
+    "elapsed_s": 494.7,
+    "fresh": {
+      "replaced": [],
+      "skeleton_overlap": {
+        "in_published": 0,
+        "judged": 152
+      }
+    },
+    "fresh_seed": 20270101,
+    "headline": true,
+    "items_planned": 152,
+    "items_scored": 152,
+    "items_skipped": 0,
+    "seed": 20270101,
+    "skipped": [],
+    "status": "complete",
+    "subset_per_family": 35,
+    "time_budget_s": 6000.0,
+    "waves": [
+      {
+        "episode_deadline_s": 1800.0,
+        "items": 152,
+        "reason": "",
+        "seconds": 454.0,
+        "status": "ok",
+        "wave": 0
+      }
+    ]
+  },
+  "max_turns": 20,
+  "mode": "base",
+  "model": "gudman1/patchproof-gptoss20b-sft600-merged",
+  "no_final_answer_rate": 0.08552631578947369,
+  "num_examples": 152,
+  "num_samples": 1,
+  "pq_episodes": 12,
+  "pq_ready@1": 0.5,
+  "pq_ready_strict@1": 0.4166666666666667,
+  "sandbox_fault_rate": 0.0,
+  "seed": 20270101,
+  "submit_rate": 0.868421052631579,
+  "subset_per_family": 35,
+  "tokenizer_source": "cache",
+  "training_config": "/tmp/halo-source/competition/patchproof/configs/eval-contract-gptoss-20b.yaml",
+  "training_config_name": "eval-contract-gptoss-20b.yaml",
+  "truncation_rate": 0.08552631578947369,
+  "unbucketed_episodes": 0
+}

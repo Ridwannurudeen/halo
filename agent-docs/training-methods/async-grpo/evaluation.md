@@ -41,6 +41,7 @@ python scripts/environments/inference/eval_env.py --env_type qa_search \
 | `--max_workers` | 32 (16 coding) | Concurrent episodes |
 | `--max_turns` / `--env_kwargs` | the env's own; coding 15 / `{}` | Turn cap override; JSON merged into the env config, which may not carry an option a flag sets (`max_turns`) |
 | `--temperature` / `--top_p` / `--max_tokens` / `--request_timeout` | 0.7 (0.2 coding) / 0.95 / 32768 (coding: [Generation budget](environments/tasks/code-contests/evaluation.md#generation-budget)) / 180 s | Sampling, HTTP timeout |
+| `--episode_deadline_s` | none | Wall-clock limit per episode: past it no request is sent and a running one is cancelled; the episode is graded on what it earned and its stats carry `deadline_cut` |
 | `--seed` | none | Seeds every request: request `n` of sample `s` of the eval's `r`-th row sends the first 31 bits of SHA-256 over `seed:r:s:n`, so a k-sample run draws the same samples again where the server's seeding is deterministic (batching can still shift a server's seeded output). SGLang honors a request's seed only under `--enable-deterministic-inference`. Refused beside a `seed` in `HALO_EVAL_EXTRA_BODY` |
 
 Every request also sends `top_k`, `min_p` and `repetition_penalty` (the run's `rollout_*` values under `--training_config`, else off), so a served model's `generation_config.json` never filters the eval. [`HALO_EVAL_EXTRA_BODY`](../../reference/configuration-reference.md#environment-variables) adds an endpoint's own options, such as OpenRouter's provider routing.
@@ -82,7 +83,7 @@ A sample counts as solved on the environment's own verdict where it reports one 
 
 The OpenAI client retries transport failures itself. Training's retry policy (`max_retries`, `retry_base_wait` from `--training_config`, else 3 and 1 s) covers what the client does not: vLLM's `not JSON compliant` 400 is retried and an engine abort re-issued. A generation that still fails ends the episode:
 
-- **Its own length** (a conversation over the served context, or a turn that outran `--request_timeout` on every client retry): the sample is graded on what it earned, like a miss.
+- **Its own length** (a conversation over the served context, or a turn that outran `--request_timeout` on every client retry, or an episode that reached `--episode_deadline_s`): the sample is graded on what it earned, like a miss.
 - **Any other cause** (a rejected key, an unknown model or route, a malformed request): a generation error. `reward` and `success` are null, the sample leaves every score but the telemetry line, and `generation_errors` counts it.
 
 A score left with no sample reads `nan`.
@@ -92,6 +93,8 @@ A score left with no sample reads `nan`.
 `--output_path <path.json>` dumps per-example results: `group`, `id`, and per sample `reward`, `success`, `stats`, `error` or `generation_error` where set, plus any recorded trajectory.
 
 `--save_trajectories <path.jsonl>` records the full run, each assistant turn without its reasoning unless `--save_reasoning` keeps it under both `thinking` and `reasoning_content` (the meta line records which); `--trajectory_dir <folder>`, which it excludes, auto-names one file per run: `<model>__<env_type>__<split>.jsonl`, or for the coding script `<model>__<adapter>__<split>__<language>.jsonl` plus `__<eval_protocol>` (other than `harness`) and any contest selection. Either flag given an empty path, or `--save_reasoning` with neither, stops the run before its environment is built.
+
+Each finished episode is also appended to `<stem>.partial.jsonl` beside the trajectory file as it ends, so a run killed midway keeps what finished; the file is removed once the trajectory file is written.
 
 Line 1 is a `meta` record of the run's contract: model, env type, dataset/config/split, effective `max_turns`, `rollout`, `training_config`, `seed`, `system_prompt`, tool schemas, and for coding the adapter, contest `selection`, language, `eval_protocol`, effort and `env_grading`.
 

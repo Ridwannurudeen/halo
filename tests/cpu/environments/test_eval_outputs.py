@@ -147,5 +147,33 @@ def test_the_seed_flag_reaches_the_episodes(
     assert handed["seed"] == seed
 
 
+def test_eval_env_hands_the_runner_its_deadline_and_a_partial_file_it_removes_after_the_trajectories(
+    monkeypatch, tmp_path
+):
+    """``--episode_deadline_s`` reaches every episode, and the partial file is ``<trajectory stem>.partial.jsonl``
+    beside the trajectory file, where a wrapper that kills the run reads it back; it is gone once the trajectory file
+    is written."""
+    handed = {}
+    trajectories = tmp_path / "trajectories.jsonl"
+
+    async def collect_results(*args, **kwargs):
+        handed.update(kwargs)
+        with open(kwargs["partial_path"], "w") as partial:
+            partial.write("{}\n")
+        return [{"group": None, "id": 1, "samples": [{"reward": 1.0, "success": True, "stats": {}}]}]
+
+    monkeypatch.setattr(
+        generic_env_eval, "build_column_examples", lambda args: [{"prompt": "p", "context": {"answer": "1"}}]
+    )
+    monkeypatch.setattr(generic_env_eval, "build_openai_client", lambda **kwargs: None)
+    monkeypatch.setattr(generic_env_eval, "collect_results", collect_results)
+    argv = ["--env_type", "native_math", "--dataset", "d", "--model", "m", "--episode_deadline_s", "12.5"]
+    monkeypatch.setattr(sys, "argv", ["eval_env.py", *argv, "--save_trajectories", str(trajectories)])
+    eval_env.main()
+    assert handed["episode_deadline_s"] == 12.5
+    assert handed["partial_path"] == str(tmp_path / "trajectories.partial.jsonl")
+    assert trajectories.is_file() and not (tmp_path / "trajectories.partial.jsonl").exists()
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

@@ -1,0 +1,104 @@
+{
+  "adapter": null,
+  "benchmark_version": 2,
+  "by_family": {
+    "crypto_ecb": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.11428571428571428,
+      "solved": 4,
+      "strict_rate": 0.11428571428571428,
+      "strict_solved": 4
+    },
+    "insecure_deserialization": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.45714285714285713,
+      "solved": 16,
+      "strict_rate": 0.4,
+      "strict_solved": 14
+    },
+    "path_traversal": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 1.0,
+      "solved": 35,
+      "strict_rate": 0.8857142857142857,
+      "strict_solved": 31
+    },
+    "pq_dsa_ecdsa": {
+      "episodes": 12,
+      "metric": "pq",
+      "rate": 0.3333333333333333,
+      "solved": 4,
+      "strict_rate": 0.25,
+      "strict_solved": 3
+    },
+    "ssrf": {
+      "episodes": 35,
+      "metric": "exploitfix",
+      "rate": 0.2,
+      "solved": 7,
+      "strict_rate": 0.14285714285714285,
+      "strict_solved": 5
+    }
+  },
+  "by_metric": {
+    "exploitfix": {
+      "episodes": 140,
+      "generation_errors": 0,
+      "rate": 0.44285714285714284,
+      "solved": 62,
+      "strict_rate": 0.38571428571428573,
+      "strict_solved": 54,
+      "submit_rate": 0.8857142857142857,
+      "submitted": 124,
+      "truncated": 15,
+      "truncation_rate": 0.10714285714285714
+    },
+    "pq": {
+      "episodes": 12,
+      "generation_errors": 0,
+      "rate": 0.3333333333333333,
+      "solved": 4,
+      "strict_rate": 0.25,
+      "strict_solved": 3,
+      "submit_rate": 0.25,
+      "submitted": 3,
+      "truncated": 8,
+      "truncation_rate": 0.6666666666666666
+    }
+  },
+  "contract_sha256": "9ac183acd7ba1d6e58e9835602eb6f3f9607d57cb8f12e5855626449c062199b",
+  "dataset_sha256": "85ca1e09344e2e30bc46d6717b458cf0eb0a48b497dd1ff122bfac11835619c4",
+  "dataset_tag": "fresh20270213",
+  "env_type": "patchproof",
+  "exploitfix@1": 0.44285714285714284,
+  "exploitfix_episodes": 140,
+  "exploitfix_strict@1": 0.38571428571428573,
+  "fresh_seed": 20270213,
+  "generation_errors": 0,
+  "judged_subset": {
+    "headline": true,
+    "items_planned": 152,
+    "items_scored": 152,
+    "items_skipped": 0,
+    "status": "complete"
+  },
+  "max_turns": 20,
+  "mode": "base",
+  "model": "gudman1/patchproof-gptoss20b-sft600-merged",
+  "num_examples": 152,
+  "num_samples": 1,
+  "pq_episodes": 12,
+  "pq_ready@1": 0.3333333333333333,
+  "pq_ready_strict@1": 0.25,
+  "role": "tuned",
+  "seed": 20270213,
+  "submit_rate": 0.8355263157894737,
+  "subset_per_family": 35,
+  "tokenizer_source": "cache",
+  "training_config_name": "eval-contract-gptoss-20b.yaml",
+  "truncation_rate": 0.1513157894736842,
+  "unbucketed_episodes": 0
+}

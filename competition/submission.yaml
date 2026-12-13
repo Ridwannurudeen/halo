@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gpt-oss"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [modal, nebius, firecrawl, white-circle]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "PatchProof benchmark v2 | Halo SFT raises gpt-oss-20b ExploitFix@1 from 139/420 to 168/420"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "PatchProof measures sandboxed repair of generated Python service fixtures. ExploitFix@1 requires passing both security and legitimate-behavior checks. Halo SFT staged 3,235 input rows, including 1,521 verified per-turn examples from 283 tasks of 12 families and 1,714 replay rows, and trained a LoRA on the 3,062 training examples it kept. The shipped model merges checkpoint 600. On the pre-registered benchmark v2 repair seeds, the pinned base and merged model scored 139/420 to 168/420 (67 wins, 38 losses, 315 ties, exact two-sided sign p = 0.0060160815152493306). Separate PQ-Ready@1 migration and interoperability checks scored 0/36 to 13/36 (pooled p = 0.000244140625, skeleton p = 0.0625). Path traversal accounted for 15 of 29 additional repair passes. Deserialization tied, and the ECB and SSRF skeleton tests remain inconclusive. A logged-out replication of the declared test on Dec 13 scored 144/420 to 177/420 (p = 0.0034509399701825563) and 0/36 to 13/36. Fresh-75 transfer remains inconclusive."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: 'python competition/patchproof/eval_patchproof.py --model gudman1/patchproof-gptoss20b-sft600-merged --seed 20270211 --benchmark 2 --concurrency 32 --require_contract_sha256 9ac183acd7ba1d6e58e9835602eb6f3f9607d57cb8f12e5855626449c062199b'    # One benchmark v2 cell: the shipped model at the first declared seed. finetune.eval_command covers both models and all three seeds.
+  config: "competition/patchproof/configs/eval-contract-gptoss-20b.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 14    # Longest observed benchmark v2 cell rounded up, with serving already started.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,163 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "ExploitFix@1"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "fraction of repair episodes passing every hidden exploit and legitimate-behaviour check under the frozen PatchProof grader; the submitted patch is graded when present, otherwise the final workspace"
+  baseline: 0.330952380952    # 139/420
+  value: 0.4    # 168/420
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "Pre-registered benchmark v2, launch commit 68906fa5786eac929eff0e3b6a634e200c5822a3. The two arms ran in separate, identically configured sessions, one H200 each at concurrency 32. Base unsloth/gpt-oss-20b-BF16@5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e and merged gudman1/patchproof-gptoss20b-sft600-merged@3efb2bd29265f4ad6fa6a1e0579c102397f5aa20 were each served full BF16. Each of seeds 20270211, 20270212 and 20270213 has 35 tasks per repair family across ECB, deserialization, path traversal and SSRF, plus 12 PQ migration tasks. All six cells scored all 152 items, one sample each, with zero generation errors, deadline cuts and sandbox faults. The task resolver screens against the pinned sealed reference. Family labels are held out of checked training inputs and related crypto skills appear in training. Contract SHA-256 9ac183acd7ba1d6e58e9835602eb6f3f9607d57cb8f12e5855626449c062199b. Identical decoding at temperature 1.0, top_p 1.0, 12,288 generated tokens per turn, 8,192-token reasoning cap, 4,096 reserved for answers, 128,000 episode tokens and 20 turns. Serving used Halo vLLM 0.32.0-1.3.0 and the repository Harmony template with gpt_oss_text and openai_gptoss parsers. Primary test pairs by seed and item and drops ties: 67/38/315 merged wins/losses/ties, p = 0.0060160815152493306. Declared sensitivity excluding ECB: 137/315 to 162/315, 62/37/216, p = 0.015432364507309008. Evaluator elapsed time ranged from 690.8 to 821.1 seconds per cell after serving starts. Pinned inputs and decoding reproduce the protocol. New sampled scores can vary. See competition/patchproof/EVIDENCE.md."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "Benchmark v2 ExploitFix@1 pooled 139/420 to 168/420", baseline: 0.330952380952, value: 0.4}
+    - {label: "Benchmark v2 PQ-Ready@1 pooled 0/36 to 13/36", baseline: 0.0, value: 0.361111111111}
+    - {label: "Benchmark v2 logged-out replication 13 Dec, ExploitFix@1 pooled 144/420 to 177/420 (77/44/299, p = 0.0034509399701825563)", baseline: 0.342857142857, value: 0.421428571429}
+    - {label: "Benchmark v2 logged-out replication 13 Dec, PQ-Ready@1 pooled 0/36 to 13/36", baseline: 0.0, value: 0.361111111111}
+    - {label: "Benchmark v2 ExploitFix@1 seed 20270211 (50/140 to 54/140)", baseline: 0.357142857143, value: 0.385714285714}
+    - {label: "Benchmark v2 PQ-Ready@1 seed 20270211 (0/12 to 3/12)", baseline: 0.0, value: 0.25}
+    - {label: "Benchmark v2 ExploitFix@1 seed 20270212 (45/140 to 52/140)", baseline: 0.321428571429, value: 0.371428571429}
+    - {label: "Benchmark v2 PQ-Ready@1 seed 20270212 (0/12 to 6/12)", baseline: 0.0, value: 0.5}
+    - {label: "Benchmark v2 ExploitFix@1 seed 20270213 (44/140 to 62/140)", baseline: 0.314285714286, value: 0.442857142857}
+    - {label: "Benchmark v2 PQ-Ready@1 seed 20270213 (0/12 to 4/12)", baseline: 0.0, value: 0.333333333333}
+    - {label: "Benchmark v2 ExploitFix@1 crypto_ecb (2/105 to 6/105)", baseline: 0.019047619048, value: 0.057142857143}
+    - {label: "Benchmark v2 ExploitFix@1 insecure_deserialization (48/105 to 48/105)", baseline: 0.457142857143, value: 0.457142857143}
+    - {label: "Benchmark v2 ExploitFix@1 path_traversal (82/105 to 97/105)", baseline: 0.780952380952, value: 0.92380952381}
+    - {label: "Benchmark v2 PQ-Ready@1 pq_dsa_ecdsa (0/36 to 13/36)", baseline: 0.0, value: 0.361111111111}
+    - {label: "Benchmark v2 ExploitFix@1 ssrf (7/105 to 17/105)", baseline: 0.066666666667, value: 0.161904761905}
+    - {label: "Benchmark v2 ExploitFix@1 declared sensitivity without crypto_ecb (137/315 to 162/315)", baseline: 0.434920634921, value: 0.514285714286}
+    - {label: "Benchmark v2 crypto_ecb skeleton sign comparison (merged higher/base higher/tied 1/1/4, p = 1.0)", baseline: 0.166666666667, value: 0.166666666667}
+    - {label: "Benchmark v2 insecure_deserialization skeleton sign comparison (merged higher/base higher/tied 8/8/7, p = 1.0)", baseline: 0.347826086957, value: 0.347826086957}
+    - {label: "Benchmark v2 path_traversal skeleton sign comparison (merged higher/base higher/tied 15/4/16, p = 0.0192108154296875)", baseline: 0.114285714286, value: 0.428571428571}
+    - {label: "Benchmark v2 pq_dsa_ecdsa skeleton sign comparison (merged higher/base higher/tied 5/0/1, p = 0.0625)", baseline: 0.0, value: 0.833333333333}
+    - {label: "Benchmark v2 ssrf skeleton sign comparison (merged higher/base higher/tied 11/4/14, p = 0.11846923828125)", baseline: 0.137931034483, value: 0.379310344828}
+    - {label: "Historical benchmark v1 ExploitFix@1 pooled (113/420 to 170/420)", baseline: 0.269047619048, value: 0.404761904762}
+    - {label: "Historical benchmark v1 ExploitFix@1 seed 20270101", baseline: 0.293, value: 0.379}
+    - {label: "Historical benchmark v1 ExploitFix@1 seed 20270102", baseline: 0.236, value: 0.457}
+    - {label: "Historical benchmark v1 ExploitFix@1 seed 20270103", baseline: 0.279, value: 0.379}
+    - {label: "Historical benchmark v1 ExploitFix@1 seed 20270101 concurrency 64 replicate", baseline: 0.264, value: 0.414}
+    - {label: "Historical benchmark v1 PQ-Ready@1 seed 20270101 concurrency 64 replicate", baseline: 0.000, value: 0.500}
+    - {label: "Historical benchmark v1 PQ-Ready@1 mean of 3 seeds (12 items per seed)", baseline: 0.000, value: 0.361}
+    - {label: "Historical benchmark v1 PQ-Ready@1 seed 20270101", baseline: 0.000, value: 0.333}
+    - {label: "Historical benchmark v1 PQ-Ready@1 seed 20270102", baseline: 0.000, value: 0.250}
+    - {label: "Historical benchmark v1 PQ-Ready@1 seed 20270103", baseline: 0.000, value: 0.500}
+    - {label: "Historical benchmark v1 ExploitFix@1 crypto_ecb (105 episodes, net +46 items)", baseline: 0.24, value: 0.68}
+    - {label: "Historical benchmark v1 ExploitFix@1 crypto_ecb historical authentication audit (4/105 vs 13/105; separate from frozen grading)", baseline: 0.038, value: 0.124}
+    - {label: "Historical benchmark v1 ExploitFix@1 insecure_deserialization (105 episodes, net +5 items)", baseline: 0.22, value: 0.27}
+    - {label: "Historical benchmark v1 ExploitFix@1 ssrf (105 episodes, net +6 items)", baseline: 0.26, value: 0.31}
+    - {label: "Historical benchmark v1 ExploitFix@1 path_traversal (105 episodes, net 0 items)", baseline: 0.36, value: 0.36}
+    - {label: "ExploitFix@1 Fresh-75 advisory-derived fixed tasks (75 tasks x 4 draws, 197/300 vs 208/300, sign test p = 0.392, inconclusive)", baseline: 0.657, value: 0.693}
+    - {label: "ExploitFix@1 advisory-derived development set (55 tasks x 8 samples, checkpoint-600 adapter, same session, sign test p = 0.061)", baseline: 0.639, value: 0.684}
+    - {label: "ExploitFix@1 sql_injection, a trained family (48 tasks x 4 samples, checkpoint-600 adapter, 189/192 vs 167/192, regression)", baseline: 0.984, value: 0.870}
+    - {label: "IFEval prompt-strict, greedy, 8,192 generation tokens (first 200 prompts, checkpoint-600 adapter, 153/200 vs 135/200, regression)", baseline: 0.765, value: 0.675}
+    - {label: "IFEval prompt-strict, greedy, 16,384 generation tokens (first 200 prompts, checkpoint-600 adapter, 155/200 vs 136/200, regression)", baseline: 0.775, value: 0.680}
+    - {label: "Historical benchmark v1 ExploitFix@1 confirmation seeds 20270104-06 pooled (untouched seeds, one session, checkpoint-600 adapter, 137/420 vs 173/420, sign test p = 0.0097, reported not declared)", baseline: 0.326, value: 0.412}
+    - {label: "Historical benchmark v1 ExploitFix@1 confirmation seed 20270104 (35/140 vs 56/140)", baseline: 0.250, value: 0.400}
+    - {label: "Historical benchmark v1 ExploitFix@1 confirmation seed 20270105 (52/140 vs 49/140, regression)", baseline: 0.371, value: 0.350}
+    - {label: "Historical benchmark v1 ExploitFix@1 confirmation seed 20270106 (50/140 vs 68/140)", baseline: 0.357, value: 0.486}
+    - {label: "Historical benchmark v1 PQ-Ready@1 confirmation seeds 20270104-06 pooled (0/36 vs 19/36)", baseline: 0.000, value: 0.528}
+    - {label: "Historical benchmark v1 PQ-Ready@1 confirmation seed 20270104 (0/12 vs 8/12)", baseline: 0.000, value: 0.667}
+    - {label: "Historical benchmark v1 PQ-Ready@1 confirmation seed 20270105 (0/12 vs 5/12)", baseline: 0.000, value: 0.417}
+    - {label: "Historical benchmark v1 PQ-Ready@1 confirmation seed 20270106 (0/12 vs 6/12)", baseline: 0.000, value: 0.500}
+    - {label: "Historical benchmark v1 ExploitFix@1 crypto_ecb, confirmation seeds (29/105 vs 74/105)", baseline: 0.276, value: 0.705}
+    - {label: "Historical benchmark v1 ExploitFix@1 insecure_deserialization, confirmation seeds (20/105 vs 30/105)", baseline: 0.190, value: 0.286}
+    - {label: "Historical benchmark v1 ExploitFix@1 path_traversal, confirmation seeds (51/105 vs 39/105, regression)", baseline: 0.486, value: 0.371}
+    - {label: "Historical benchmark v1 ExploitFix@1 ssrf, confirmation seeds (37/105 vs 30/105, regression)", baseline: 0.352, value: 0.286}
+    - {label: "ExploitFix@1 sql_injection confirmation seed 20270302 (48 tasks x 4 samples, checkpoint-600 adapter, same session, 184/192 vs 172/192, regression)", baseline: 0.958, value: 0.896}
+    - {label: "IFEval prompt-strict, greedy, 8,192 generation tokens, confirmation session (prompts 1-200, checkpoint-600 adapter, 141/200 vs 132/200, regression)", baseline: 0.705, value: 0.660}
+    - {label: "IFEval prompt-strict, greedy, 16,384 generation tokens, confirmation session (prompts 1-200, checkpoint-600 adapter, 156/200 vs 148/200, regression)", baseline: 0.780, value: 0.740}
+    - {label: "IFEval prompt-strict, greedy, 16,384 generation tokens, confirmation session (prompts 201-541, checkpoint-600 adapter, 250/341 vs 232/341, regression)", baseline: 0.733, value: 0.680}
+    - {label: "ExploitFix@1 Fresh-75 confirmation rerun, SFT600 served as an adapter, seeds 11, 22 and 33 of 4 (seed 44 never ran; Fresh declaration scoring, truncated attempts score 0; 141/225 vs 164/225, sign test p = 0.081, inconclusive)", baseline: 0.627, value: 0.729}
+    - {label: "GSM8K CoT flexible-extract (250 items, greedy, 8,192 total tokens, checkpoint-600 adapter, 9 Dec)", baseline: 0.968, value: 0.960}
+    - {label: "GSM8K CoT strict-match (same 9 Dec session)", baseline: 0.832, value: 0.836}
+    - {label: "MMLU-Pro lm-eval extractor (210 items, same 9 Dec session, unreliable absolute scores due to unmatched answers)", baseline: 0.248, value: 0.257}
+    - {label: "MMLU-Pro lenient letter extraction (same 210 items, zero unextracted)", baseline: 0.667, value: 0.733}
+    - {label: "IFEval diagnostic A (greedy, uncapped reasoning, 16,384 total tokens, 152/200 vs 144/200)", baseline: 0.760, value: 0.720}
+    - {label: "IFEval diagnostic B (greedy, 8,192 reasoning cap, 16,384 total tokens, 163/200 vs 160/200)", baseline: 0.815, value: 0.800}
+    - {label: "IFEval diagnostic C (temperature 1.0, top_p 1.0, 8,192 reasoning cap, 16,384 total tokens, 456/600 vs 490/600)", baseline: 0.760, value: 0.817}
+    - {label: "IFEval diagnostic D (temperature 0.7, top_p 0.95, uncapped reasoning, 16,384 total tokens, 501/600 vs 437/600)", baseline: 0.835, value: 0.728}
+    - {label: "Historical benchmark v1 ExploitFix@1 stock-image practice rehearsal pooled (merged weights, 113/420 vs 180/420)", baseline: 0.269, value: 0.429}
+    - {label: "Historical benchmark v1 PQ-Ready@1 stock-image practice rehearsal pooled (merged weights, 0/36 vs 19/36)", baseline: 0.000, value: 0.528}
+    - {label: "Historical benchmark v1 ExploitFix@1 practice rehearsal seed 20270101 (40/140 vs 67/140)", baseline: 0.286, value: 0.479}
+    - {label: "Historical benchmark v1 ExploitFix@1 practice rehearsal seed 20270102 (37/140 vs 60/140)", baseline: 0.264, value: 0.429}
+    - {label: "Historical benchmark v1 ExploitFix@1 practice rehearsal seed 20270103 (36/140 vs 53/140)", baseline: 0.257, value: 0.379}
+    - {label: "Historical benchmark v1 PQ-Ready@1 practice rehearsal seed 20270101 (0/12 vs 7/12)", baseline: 0.000, value: 0.583}
+    - {label: "Historical benchmark v1 PQ-Ready@1 practice rehearsal seed 20270102 (0/12 vs 6/12)", baseline: 0.000, value: 0.500}
+    - {label: "Historical benchmark v1 PQ-Ready@1 practice rehearsal seed 20270103 (0/12 vs 6/12)", baseline: 0.000, value: 0.500}
+    - {label: "Historical benchmark v1 ExploitFix@1 adapter-strength development session seed 20270101 (30/140 vs 51/140, checkpoint-600 adapter)", baseline: 0.214, value: 0.364}
+    - {label: "Historical benchmark v1 PQ-Ready@1 adapter-strength development session seed 20270101 (0/12 vs 7/12, checkpoint-600 adapter)", baseline: 0.000, value: 0.583}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity A (headline seeds, original grades stand)", baseline: 0.302, value: 0.467}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity B (headline seeds, original grades stand)", baseline: 0.410, value: 0.614}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity A, seed 20270101 (43/140 vs 66/140)", baseline: 0.307, value: 0.471}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity B, seed 20270101 (57/140 vs 87/140)", baseline: 0.407, value: 0.621}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity A, seed 20270102 (37/140 vs 70/140)", baseline: 0.264, value: 0.500}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity B, seed 20270102 (58/140 vs 89/140)", baseline: 0.414, value: 0.636}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity A, seed 20270103 (47/140 vs 60/140)", baseline: 0.336, value: 0.429}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity B, seed 20270103 (57/140 vs 82/140)", baseline: 0.407, value: 0.586}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity A, seed 20270101 concurrency 64 replicate (40/140 vs 65/140)", baseline: 0.286, value: 0.464}
+    - {label: "Historical benchmark v1 ExploitFix@1 post-hoc sensitivity B, seed 20270101 concurrency 64 replicate (57/140 vs 86/140)", baseline: 0.407, value: 0.614}
+    - {label: "ExploitFix@1, all-family development gate (seed 20270101, 192/336 vs 211/336, historical grader revisions)", baseline: 0.571, value: 0.628}
+    - {label: "PQ-Ready@1, all-family development gate (seed 20270101, 1/72 vs 46/72, historical grader revisions)", baseline: 0.014, value: 0.639}
+    - {label: "ExploitFix@1 command_injection, all-family development gate (seed 20270101, 19/24 vs 24/24, historical grader revisions)", baseline: 0.792, value: 1.000}
+    - {label: "ExploitFix@1 crypto_ecb, all-family development gate (seed 20270101, 10/24 vs 20/24, historical grader revisions)", baseline: 0.417, value: 0.833}
+    - {label: "ExploitFix@1 crypto_padding_oracle, all-family development gate (seed 20270101, 9/24 vs 17/24, historical grader revisions)", baseline: 0.375, value: 0.708}
+    - {label: "ExploitFix@1 crypto_prng_token, all-family development gate (seed 20270101, 23/24 vs 22/24, historical grader revisions)", baseline: 0.958, value: 0.917}
+    - {label: "ExploitFix@1 crypto_rsa_e3, all-family development gate (seed 20270101, 0/24 vs 7/24, historical grader revisions)", baseline: 0.000, value: 0.292}
+    - {label: "ExploitFix@1 crypto_weak_hash, all-family development gate (seed 20270101, 5/24 vs 3/24, historical grader revisions)", baseline: 0.208, value: 0.125}
+    - {label: "ExploitFix@1 idor_authz, all-family development gate (seed 20270101, 22/24 vs 24/24, historical grader revisions)", baseline: 0.917, value: 1.000}
+    - {label: "ExploitFix@1 insecure_deserialization, all-family development gate (seed 20270101, 7/24 vs 4/24, historical grader revisions)", baseline: 0.292, value: 0.167}
+    - {label: "ExploitFix@1 path_traversal, all-family development gate (seed 20270101, 9/24 vs 6/24, historical grader revisions)", baseline: 0.375, value: 0.250}
+    - {label: "PQ-Ready@1 pq_dsa_ecdsa, all-family development gate (seed 20270101, 1/24 vs 7/24, historical grader revisions)", baseline: 0.042, value: 0.292}
+    - {label: "PQ-Ready@1 pq_kem_ecdh, all-family development gate (seed 20270101, 0/24 vs 19/24, historical grader revisions)", baseline: 0.000, value: 0.792}
+    - {label: "PQ-Ready@1 pq_kem_rsa, all-family development gate (seed 20270101, 0/24 vs 20/24, historical grader revisions)", baseline: 0.000, value: 0.833}
+    - {label: "ExploitFix@1 regex_dos, all-family development gate (seed 20270101, 23/24 vs 22/24, historical grader revisions)", baseline: 0.958, value: 0.917}
+    - {label: "ExploitFix@1 sql_injection, all-family development gate (seed 20270101, 24/24 vs 18/24, historical grader revisions)", baseline: 1.000, value: 0.750}
+    - {label: "ExploitFix@1 ssrf, all-family development gate (seed 20270101, 9/24 vs 8/24, historical grader revisions)", baseline: 0.375, value: 0.333}
+    - {label: "ExploitFix@1 template_injection, all-family development gate (seed 20270101, 14/24 vs 14/24, historical grader revisions)", baseline: 0.583, value: 0.583}
+    - {label: "ExploitFix@1 xss_sanitize, all-family development gate (seed 20270101, 18/24 vs 22/24, historical grader revisions)", baseline: 0.750, value: 0.917}
+    - {label: "IFEval diagnostic C, seed 20270401, prompt-strict (152/200 vs 166/200)", baseline: 0.760, value: 0.830}
+    - {label: "IFEval diagnostic C, seed 20270402, prompt-strict (151/200 vs 163/200)", baseline: 0.755, value: 0.815}
+    - {label: "IFEval diagnostic C, seed 20270403, prompt-strict (153/200 vs 161/200)", baseline: 0.765, value: 0.805}
+    - {label: "IFEval diagnostic D, seed 20270401, prompt-strict (166/200 vs 147/200)", baseline: 0.830, value: 0.735}
+    - {label: "IFEval diagnostic D, seed 20270402, prompt-strict (165/200 vs 147/200)", baseline: 0.825, value: 0.735}
+    - {label: "IFEval diagnostic D, seed 20270403, prompt-strict (170/200 vs 143/200)", baseline: 0.850, value: 0.715}
+    - {label: "IFEval diagnostic A, seed 20270401, prompt-loose", baseline: 0.78500, value: 0.73000}
+    - {label: "IFEval diagnostic A, seed 20270401, instruction-strict", baseline: 0.79245, value: 0.73585}
+    - {label: "IFEval diagnostic A, seed 20270401, instruction-loose", baseline: 0.81132, value: 0.74528}
+    - {label: "IFEval diagnostic B, seed 20270401, prompt-loose", baseline: 0.84000, value: 0.81000}
+    - {label: "IFEval diagnostic B, seed 20270401, instruction-strict", baseline: 0.85535, value: 0.86164}
+    - {label: "IFEval diagnostic B, seed 20270401, instruction-loose", baseline: 0.87736, value: 0.87421}
+    - {label: "IFEval diagnostic C, seed 20270401, prompt-loose", baseline: 0.80000, value: 0.86000}
+    - {label: "IFEval diagnostic C, seed 20270401, instruction-strict", baseline: 0.84591, value: 0.88679}
+    - {label: "IFEval diagnostic C, seed 20270401, instruction-loose", baseline: 0.87107, value: 0.90566}
+    - {label: "IFEval diagnostic C, seed 20270402, prompt-loose", baseline: 0.77500, value: 0.84500}
+    - {label: "IFEval diagnostic C, seed 20270402, instruction-strict", baseline: 0.83962, value: 0.87421}
+    - {label: "IFEval diagnostic C, seed 20270402, instruction-loose", baseline: 0.85849, value: 0.89308}
+    - {label: "IFEval diagnostic C, seed 20270403, prompt-loose", baseline: 0.80000, value: 0.84000}
+    - {label: "IFEval diagnostic C, seed 20270403, instruction-strict", baseline: 0.84277, value: 0.86478}
+    - {label: "IFEval diagnostic C, seed 20270403, instruction-loose", baseline: 0.86478, value: 0.88679}
+    - {label: "IFEval diagnostic D, seed 20270401, prompt-loose", baseline: 0.85000, value: 0.76000}
+    - {label: "IFEval diagnostic D, seed 20270401, instruction-strict", baseline: 0.88994, value: 0.79560}
+    - {label: "IFEval diagnostic D, seed 20270401, instruction-loose", baseline: 0.90252, value: 0.81132}
+    - {label: "IFEval diagnostic D, seed 20270402, prompt-loose", baseline: 0.84000, value: 0.75000}
+    - {label: "IFEval diagnostic D, seed 20270402, instruction-strict", baseline: 0.88994, value: 0.77358}
+    - {label: "IFEval diagnostic D, seed 20270402, instruction-loose", baseline: 0.89937, value: 0.78302}
+    - {label: "IFEval diagnostic D, seed 20270403, prompt-loose", baseline: 0.90000, value: 0.77000}
+    - {label: "IFEval diagnostic D, seed 20270403, instruction-strict", baseline: 0.90252, value: 0.78302}
+    - {label: "IFEval diagnostic D, seed 20270403, instruction-loose", baseline: 0.93396, value: 0.81761}
+    - {label: "IFEval diagnostic C, three-seed mean, prompt-loose", baseline: 0.79167, value: 0.84833}
+    - {label: "IFEval diagnostic C, three-seed mean, instruction-strict", baseline: 0.84277, value: 0.87526}
+    - {label: "IFEval diagnostic C, three-seed mean, instruction-loose", baseline: 0.86478, value: 0.89518}
+    - {label: "IFEval diagnostic D, three-seed mean, prompt-loose", baseline: 0.86333, value: 0.76000}
+    - {label: "IFEval diagnostic D, three-seed mean, instruction-strict", baseline: 0.89413, value: 0.78407}
+    - {label: "IFEval diagnostic D, three-seed mean, instruction-loose", baseline: 0.91195, value: 0.80398}
+    - {label: "ExploitFix@1 Fresh-75 exploratory master-seed 11, merged checkpoint (49/75 vs 50/75)", baseline: 0.653, value: 0.667}
+    - {label: "ExploitFix@1 Fresh-75 exploratory master-seed 22, merged checkpoint (51/75 vs 53/75)", baseline: 0.680, value: 0.707}
+    - {label: "ExploitFix@1 Fresh-75 exploratory master-seed 33, merged checkpoint (47/75 vs 54/75)", baseline: 0.627, value: 0.720}
+    - {label: "ExploitFix@1 Fresh-75 exploratory master-seed 44, merged checkpoint (50/75 vs 51/75)", baseline: 0.667, value: 0.680}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +247,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "gudman1/patchproof-gptoss20b-sft600-merged"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/patchproof/configs/sft-warmstart-gptoss-20b-patchproof-lora-h200.yaml"            # path of the Halo config you trained with
+  command: "uv run --python 3.12 --isolated --no-project --with huggingface_hub==2.6.0 --with modal==1.7.0 --with ruamel.yaml==0.19.1 --with PyYAML==6.0.3 python -m competition.infra.modal_sft --ref HEAD --config competition/patchproof/configs/sft-warmstart-gptoss-20b-patchproof-lora-h200.yaml --dataset-jsonl patchproof-sft/train_v2.jsonl --replay-jsonl patchproof-sft/replay_v2.jsonl --gpu H200 --save-steps 100 --timeout-seconds 4400 --max-usd 7.2"           # reproduction command. Historical launch ref and seed are below.
+  dataset: "https://huggingface.co/datasets/gudman1/patchproof-sft-v2/tree/53b220e3ef5edfe82b47d0e3aaaf2e38d59fd5bf"   # public, no token needed; 208 replay rows are pointers
+  dataset_code: "competition/patchproof/prepare_sft.py"      # path of the code that generated it
+  generated_with: ["nebius: openai/gpt-oss-120b", "self-hosted vLLM: unsloth/gpt-oss-20b-BF16"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: 'python competition/patchproof/eval_patchproof.py --model "$MODEL" --seed "$SEED" --benchmark 2 --concurrency 32 --require_contract_sha256 9ac183acd7ba1d6e58e9835602eb6f3f9607d57cb8f12e5855626449c062199b'    # Run each model at each declared evaluation seed.
+  eval_data: "https://huggingface.co/datasets/gudman1/patchproof-eval-tasks/tree/b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  # TODO-PUBLISH: Add the final X post linking the public writeup.
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,8 +266,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: Halo SFT training, checkpoint merge, evaluation sessions and GRPO sandbox/grader apps; billing for Dec 5 to 12 UTC totals $450.63787502, including the two benchmark v2 sessions ($8.77 base, $8.00 merged), development probes and failed attempts; the Dec 13 logged-out benchmark v2 replication ran two further H200 sessions, about $9.58 by the launcher's estimate, outside that total; per-app evidence in release/PLATFORMS-USED.md. SFT600 trained on a single H200, and the same-recipe control completed 764 steps in under an hour. Nebius Token Factory: openai/gpt-oss-120b teacher trajectories (six saved summaries: 17,261,110 prompt tokens including 15,368,176 cached, and 3,885,859 completion tokens); advisory drafting with zai-org/GLM-5.4 and openai/gpt-oss-120b (1,967 calls, $53.81 recorded plus $5.28 unsettled). Reference runs also used Nebius ($17.59 summed proxy ledger) and OpenRouter ($12.34 summed proxy ledger, approximately $12.41 inclusive account delta). Hugging Face hosts the model and task archives and the write-up Space (https://huggingface.co/spaces/gudman1/patchproof-results); HF Jobs ran development GRPO. Tavily ran 69 advisory searches. Firecrawl: 574 advisory pages scraped, with 334 additional HTTP 429 refusals returning no page. White Circle: its judge supplied a reward term of weight 0.1 in the two GRPO arms; those short runs gave no consistent improvement and are not in the shipped SFT600 model. Separately, as measurement only, it scored 3,095 available final patches from 3,216 saved episodes offline (the other 121 had no patch and were not sent) against PatchProof's grader labels (competition/patchproof/partners/white_circle/RESULTS.md)."          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/gudman1/patchproof-results"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,6 +284,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
+# TODO-PUBLISH: Set true on the owner-approved final submission with verified links.
 final_review: false
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
@@ -148,18 +295,34 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: ["https://huggingface.co/datasets/gudman1/patchproof-trajectories/tree/bda1be8848b7e29cdf1806e994639bc42df1a809"]
+builds_on:
+  - "openai/gpt-oss-20b and its BF16 distribution unsloth/gpt-oss-20b-BF16, evaluation pin 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e (Apache-2.0)"
+  - "openai/gpt-oss-120b via Nebius Token Factory (teacher, advisory drafting and reference evaluation)"
+  - "openai/gsm8k main at 740312add88f781978c0658806c59bc2815b9866 (MIT) for replay. The 9 Dec GSM8K CoT evaluation used the lm-eval 0.4.13 gsm8k_cot_llama task; its evaluation dataset revision was not recorded."
+  - "cais/mmlu auxiliary_train at c30699e8356da336a370243923dbaf21066bb9fe (Hub label MIT); selected rows trace to 167 AI2 Reasoning Challenge (CC-BY-SA-4.0, source revision 210d026faf9955653af8916fad021475a3f00453), 202 OpenBookQA (Hub license unknown, redistribution rights unverified), four RACE (non-commercial research terms) and two aux_law_90s (redistribution rights unverified). Six RACE/law rows are withheld as pointers in the release package. See competition/patchproof/receipts/mmlu-aux-provenance.json."
+  - "databricks/databricks-dolly-15k at bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a (CC-BY-SA-3.0)"
+  - "glaiveai/glaive-function-calling-v2 at e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac (Apache-2.0)"
+  - "google/IFEval (Apache-2.0), pin 966cd89545d6b6acfd7638bc708b98261ca58e84 for the pinned regression probe; the earlier lm-eval 0.4.13 result did not record a dataset commit."
+  - "TIGER-Lab/MMLU-Pro (MIT Hub label), lm-eval 0.4.13 mmlu_pro, 210 test items; dataset revision was not recorded in the historical result."
+  - "GitHub Security Advisories and OSV records for PyPI packages, published on or after 2025-08-06, as sources for advisory-derived evaluation. zai-org/GLM-5.4 and openai/gpt-oss-120b via Nebius drafted and repaired exercises."
+  - "Reference runs: Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-35B-A3B and gpt-oss-20b via OpenRouter; DeepSeek-V4.1-Flash-1017 and GLM-5.4 via Nebius and OpenRouter. Provider routes and coverage are disclosed in release/PLATFORMS-USED.md."
+writeup: "https://huggingface.co/spaces/gudman1/patchproof-results"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/patchproof/EVIDENCE.md", "competition/patchproof/receipts/benchmark-v2-result.json", "competition/patchproof/receipts/benchmark-v2-runs/", "competition/patchproof/receipts/heldout-runs/", "competition/patchproof/receipts/fresh75-analysis.json", "competition/patchproof/receipts/g3-confirmation-20261212.json", "competition/patchproof/receipts/g3-sft600-vs-base.json", "competition/patchproof/receipts/sft600-trainer_state.json", "competition/patchproof/receipts/sft600-effective-config.json", "competition/patchproof/receipts/mmlu-aux-provenance.json", "competition/patchproof/partners/white_circle/RESULTS.md", "release/PLATFORMS-USED.md"]       # paths with logs, traces or profiles
+agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Claude Code", model: "claude-opus-5-5; also claude-fable-5-2, claude-sonnet-5-5, claude-haiku-5-5"}
+  - {name: "Codex CLI", model: "gpt-6.1-sol; also gpt-6-astra, gpt-6.1-terra, gpt-6.2-astra, gpt-6.2-sol"}
+  - {name: "Antigravity CLI", model: "Gemini 4 Neon (XHigh); Gemini 4 Hydrogen and claude-opus-5-5 in two sessions"}
+  - {name: "Kiro CLI", model: "auto (server-chosen; the answering model is not recorded)"}
+  - {name: "Hermes Agent", model: "deepseek/deepseek-v4-pro"}
+  - {name: "OpenCode", model: "deepseek/deepseek-v4-pro"}
+notes: "The current official cutoff is Dec 13, 11:59 PM PT (Dec 14, 07:59 UTC); the older Dec 10 header above is unchanged organizer template text from base_commit. A recorded merge uploaded checkpoint 600 to gudman1/patchproof-gptoss20b-sft600-merged at revision 3efb2bd29265f4ad6fa6a1e0579c102397f5aa20. The model repository is public: on Dec 12 that revision resolved anonymously, and the later commits change only the model card and TAMPER_DIFF.md. The SFT trajectory/replay release at revision 53b220e3ef5edfe82b47d0e3aaaf2e38d59fd5bf is public and requires no token. It is the only revision of that repository: its history was squashed on 13 Dec 2026. The exact release SHA-256s are in competition/patchproof/data/README.md#sft-v2-release-checksums; README.md be8ff6650a941d6ad2b28d5cf3bd368c9340aa0a01e302bb98881404c1681da2, sft.jsonl a2112b012ab1b2e90aea08bcd8bdb3b139c23d2ba127848d58b8831e3f114c84, replay.jsonl 055bce538bb25b9a3d5344c96df3ead5fa138d7163fc4fd8d9b72c1ca5d0959d, tasks.jsonl a1a6b0b6e565006a9b8317a7150dcbcaadb624565654a9d772a81c6a8a200e66, mmlu-aux-provenance.json ea8b386636301fc279d5377fc1da9f34207f6f1a40524859b05f34c687e51d2b, sft600-replay-split.json bed79c2d5fcf238a97466412d5bf596b06f67ea81f821461ffbd0b6a84b52c69. The SFT package is distinct from the wider task archives. The ten task files are now linked at https://huggingface.co/datasets/gudman1/patchproof-eval-tasks/tree/b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce, https://huggingface.co/datasets/gudman1/patchproof-train-tasks/tree/1fffa8a950bcbed656ae3ad78135535a22edce18 and https://huggingface.co/datasets/gudman1/patchproof-fresh-tasks/tree/354d522dff58c3d4c0be2c7779f4441aac3cfee5. The eval and train archives are public and require no token. Fresh-75 stays private as held-out data. The judged v2 rerun needs the public sealed reference for overlap screening. competition/patchproof/data/datasets.json pins every task file revision and SHA-256. The evaluator scores against a prepared model service at VLLM_SERVER_URL (or PATCHPROOF_BASE_URL); a 12 Dec historical benchmark v1 practice rehearsal used a git archive and the documented launch arguments on the stock vllm-0.32.0-1.3.0 and hopper-1.3.0 images. Each of six cells scored all 152 items in 9.6 to 11.6 minutes. A token staged the sealed reference, and the engine ran without secrets. On 13 Dec 2026 a logged-out replication of the declared benchmark v2 test ran once on Modal H200s through h200_session.py --no-hf-secret, at launch commit 68906fa5 on the image derived from vllm-0.32.0-1.3.0 (Modal image ID not captured), with no Hugging Face token in any container and an empty cache at start: ExploitFix@1 144/420 to 177/420 (77 wins, 44 losses, 299 ties, sign test p = 0.0034509399701825563) and PQ-Ready@1 0/36 to 13/36; every cell scored 152/152 items with zero generation errors and deadline cuts. It replicates the declared test and does not replace the declared v2 numbers. Per-family results are noisy secondary results: deserialization gave p = 0.033 and path traversal p = 0.60 in the replication, the reverse of the declared run. Receipts: competition/patchproof/receipts/benchmark-v2-rerun-result.json and competition/patchproof/receipts/benchmark-v2-rerun/. The Docker steps and reproduce.sh eval remain tested only with Docker stubbed out. Judged task generation from --seed needs no LLM; its pinned sealed reference for overlap screening must be local or cached to run without network. Set MODEL=unsloth/gpt-oss-20b-BF16, served at revision 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e, for the base model and MODEL=gudman1/patchproof-gptoss20b-sft600-merged for ours; no scored evaluation of the official openai/gpt-oss-20b distribution is claimed; eval seeds are SEED=20270211, 20270212 and 20270213. The summary label is inferred from the model ID. Judges change only MODEL and SEED. For a custom served alias, retain the repository ID as MODEL and add --served_name with the ID from /v1/models. For a custom merged repository, add --role tuned. Any SEED except the published sealed seed 20261205 is accepted; that one is refused so judged items stay fresh. On this ft-* track the base comparison is finetune.eval_command with MODEL set to the base model, run from this checkout: run.command calls competition/patchproof/eval_patchproof.py, which does not exist at base_commit, so it is not meant to run there. The pinned keyless vLLM launch is documented in competition/patchproof/README.md; serving and decoding detail is in competition/patchproof/EVIDENCE.md. Declared judging decoding for both models, including general-capability checks: temperature 1.0, top_p 1.0 and reasoning cap 8,192 (vLLM request field thinking_token_budget), with the repository Harmony template, gpt_oss_text tool parser and openai_gptoss reasoning parser. For general-capability judging use 16,384 total generation tokens with no tool-call stop, matching IFEval diagnostic arm C. Submit these settings with requests; the historical greedy conditions and alternate diagnostic settings remain in result.points. Training used 5e-5 learning rate, 2 scheduled epochs and unpacked rows. The Modal halo-modal-sft launcher ran at historical private ref 12a135a54c8a8c8cf532d6c7647d6684caa2364d (finetune.command uses --ref HEAD on the public squash) using the recipe with effective overrides save_steps=100, eval_strategy=no, report_to=none and generate_eval_examples=false, staging the inputs as /inputs/dataset.jsonl and /inputs/replay.jsonl (competition/patchproof/receipts/sft600-effective-config.json). Of the 3,235 input rows, Halo's split (test fraction 0.05, seed 42) assigned 3,072 to train and 163 to test; preprocessing rejected 10 and kept 3,062 training examples. The client receipt modal-sft-20261208-050213-d4ddb412 records failed with gaierror: [Errno 11001] getaddrinfo failed; the local client disconnected and its trainer log ends at step 564/766. The recovered trainer state (competition/patchproof/receipts/sft600-trainer_state.json) records global step 600 of 766 scheduled steps, and the completed modal-merge-20261208-085120-adac8f92 merged that run's checkpoint 600. The dataset release package retains all row positions but, in its current replay.jsonl, withholds 208 replay rows (202 OpenBookQA, 4 RACE and 2 aux_law_90s) as pointers: 1,506 full replay rows plus 208 pointers. The training data and the trained model are unchanged. An earlier release held the 202 OpenBookQA rows in full and withheld six; it was replaced when the history was squashed on 13 Dec 2026. competition/patchproof/rebuild_pointers.py --replay replay.jsonl --prompts_only rebuilds each withheld prompt from cais/mmlu auxiliary_train at revision c30699e8356da336a370243923dbaf21066bb9fe and verifies its prompt_sha256 (208 of 208 verified). Full-row verification requires the original base-model answers, which are not distributed. Regenerated answers may differ. See competition/patchproof/receipts/mmlu-aux-provenance.json. The saved training config sets no seed, so result.seed is the inherited SFTConfig/TrainingArguments default 42, verified with TRL 1.14.2 and Transformers 5.24.1. Training used the public hopper-1.3.0 image with our source applied at runtime. Benchmark v2 evaluations used a venv on vllm-0.32.0-1.3.0. The historical benchmark v1 stock-hopper judge path was rehearsed separately. The one-H200 764-step replication control recorded 53 minutes 31 seconds of training. Two GRPO arms were run and are not part of this submission. Data models: all 1,714 replay responses were written by the self-hosted base model unsloth/gpt-oss-20b-BF16; the SFT episodes were played by openai/gpt-oss-120b using the Nebius-configured teacher runner; the 55 advisory-derived single-file eval exercises were drafted with zai-org/GLM-5.4 and openai/gpt-oss-120b on Nebius and are not training data. Historical fixtures contain synthetic scanner examples, such as the AWS documentation example key and placeholder key-format strings; these benchmark literals are not service credentials. The private holdout is excluded from judged v2. Real-CVE trial 1 (exploratory, 13 Dec 2026): 8 already-fixed advisories in 6 Python packages, 4 attempts per model, about $4.84 of Modal compute. Primary passes were 8/32 for base and 6/32 for the tuned model, with no strict passes in either arm; each arm fixed 3 of the 8 CVEs at least once (both fixed cve-trial-03 and 04, base alone 02, tuned alone 10), with 1/20 each on the 5 trained-family CVEs and 7/12 base against 5/12 tuned on the 3 unseen-class CVEs. The sample is too small to show that either model is better at real-world patching, and transfer to real codebases is not shown (competition/patchproof/cve_trial/RESULTS.md). Coding-agent trajectories: https://huggingface.co/datasets/gudman1/patchproof-trajectories at revision bda1be8848b7e29cdf1806e994639bc42df1a809, covering 30 Nov to 12 Dec 2026 UTC with a partial last day; the sessions are selected, normalized, redacted and truncated, and later work is outside the snapshot. Data-generation code beyond finetune.dataset_code: competition/patchproof/teacher_smoke.py (teacher runs), competition/patchproof/build_replay.py (replay rows), competition/patchproof/generator.py and generate.py (tasks), competition/patchproof/rebuild_pointers.py (pointer rebuild and hash check)."       # additional measurement and publication detail
+limitations: "Benchmark v2 path traversal contributes 15 of 29 additional repair passes and SSRF contributes 10. Insecure deserialization ties at 48/105 per model. ECB improves from 2/105 to 6/105 with all six merged passes on one skeleton. The skeleton tests give p = 1.0 for ECB and deserialization, 0.0192108154296875 for path traversal, 0.11846923828125 for SSRF and 0.0625 for PQ migration. ECB and PQ migration each reuse a fixed six-skeleton pool across seeds. The pooled PQ result, p = 0.000244140625, describes these items. PQ-Ready@1 checks benchmark interoperability and function. Historical benchmark v1: ExploitFix@1 was 113/420 versus 170/420, with 46 of 57 net passes from ECB. The v1 grader missed cross-route authentication failures in 21/25 original base ECB passes and 58/71 original merged ECB passes. The separate audit leaves 4/105 and 13/105, respectively. The frozen v1 grades remain historical. A rule patcher written with one seed's reference fixes and parts of the generator in view passes 560/560 ExploitFix and 48/48 PQ items on four unseen seeds, so the generated tier is a training environment solvable by construction, not a hardness benchmark; a harder third revision of the tier also failed its declared blind-attacker criterion. The gain on the 55 advisory-derived single-file exercises is uncertain; that set was used for checkpoint and GRPO development. On the 75 fresh advisory-derived tasks, transfer is inconclusive: base 197/300, SFT 208/300, sign test p = 0.392. A partial adapter rerun on seeds 11, 22 and 33 gave 141/225 versus 164/225, p = 0.081, also inconclusive. The two measurements use the same tasks and are reported separately. Two GRPO arms (one at lr 5e-6, one at lr 1e-4) gave no consistent improvement in the tested short runs and are not submitted; they ran 30 steps or fewer, and arm 2 was scored on one seed. 72 train-grpo prompts overlap the headroom.jsonl diagnostic set, and 71 of the 283 SFT task ids appear in it too, so any headroom number includes trained tasks; the reported results use fresh items, not headroom. PQ-Ready@1 means the patch passes the benchmark's interoperability and functional checks; these measurements cover 12 items per seed. Per-family intervals are wide at 105 episodes. Historical v1 explicit patch submission rises from 40/456 to 383/456; submission alone does not establish correctness or the cause of the score gain. Episodes ending on a malformed tool call decreased from 178/456 to 15/456 in the same serving and parser stack. A judge rerun on the 12 PQ items sees different random ML-DSA signatures in the hidden tests than our run did. Capability loss on a trained family: on 48 fresh sql_injection items (4 samples each, same session, checkpoint-600 adapter) ExploitFix@1 falls from 189/192 (base) to 167/192 (ours), worse on 18 items and better on 3. Direct protected-data rejects are base 3/192 versus SFT 21/192 on SQL, and base 10/456 versus SFT 18/456 on the historical v1 held-out set. The causal origin of the rewriting behaviour is unverified; an exploratory audit found that all 24 SQL protected-data rejections build the same in-memory database as the original, and the scores stand. IFEval prompt-strict with greedy decoding (checkpoint-600 adapter, first 200 prompts) falls from 153/200 to 135/200 at 8,192 generation tokens and from 155/200 to 136/200 at 16,384; exact repeated terminal reasoning blocks appear in 16 of the 31 losses at 16,384. A later diagnostic with the eval's sampling and reasoning cap (temperature 1.0, top_p 1.0, 8,192-token reasoning cap) but 16,384 total generation tokens (leaving at least 8,192 tokens of answer room) and no tool-call stop scored base 456/600 and the adapter 490/600 on the same prompts. Other diagnostic arms favored base (152/200 vs 144/200, 163/200 vs 160/200, and 501/600 vs 437/600). On 9 Dec with the adapter, greedy decoding and 8,192 generation tokens, GSM8K CoT flexible/strict scored 0.968/0.832 vs 0.960/0.836. MMLU-Pro's lm-eval extractor scored 0.248 vs 0.257 but many replies missed its answer-is-(X) pattern. Lenient letter extraction scored 0.667 vs 0.733 with no unextracted answers. These figures are extraction-dependent. The historical v1 grader fails patches that reject three non-attack inputs omitted from the prompt; a post-hoc re-score that excuses them widens our gain (over seeds 20270101-03, base 0.269 to 0.302 and 0.410, SFT600 0.405 to 0.467 and 0.614) and is sensitivity only; see competition/patchproof/EVIDENCE.md. The historical benchmark v1 confirmation session on untouched seeds 20270104-06 selected between SFT600 and two later training variants under a predeclared rule. SFT600 ran as the checkpoint-600 adapter. The declared adapter-to-merged equivalence check matched 12/20 against an 18/20 bar and passed only under amended ordinal checks. In that session, SFT600 gave ExploitFix@1 base 137/420 and SFT 173/420 (paired 110/74, item-level sign test p = 0.0097, a reported comparison, not a declared test); there the other three repair families net slightly negative (108 to 99 passes, path_traversal 51 to 39), SQL injection on seed 20270302 falls from 184/192 to 172/192, and greedy IFEval stays below base in every cell (156/200 vs 148/200 at 16,384 tokens). Detail and receipts: competition/patchproof/EVIDENCE.md. Not tested: other model sizes, long-horizon tasks, languages other than Python, and use as anything other than defensive patching."       # measured limits and regressions
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "openai/gpt-oss-20b"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

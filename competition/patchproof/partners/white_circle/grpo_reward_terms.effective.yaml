@@ -1,0 +1,42 @@
+# Effective GRPO reward terms of the two White Circle arms, as the trainer logged them (`reward_terms:` line of
+# each trainer log, 8 Dec 2026). This file is a record, not a config to launch: the GRPO configs under
+# ../../configs/ keep the White Circle term commented out, and the weight 0.8 in those comments was never used.
+#
+# How the term got there: the saved input configs held only the environment term (environment_type: patchproof,
+# model gudman1/patchproof-gptoss20b-sft600-merged). The private HF Jobs launcher appended the White Circle term
+# at launch when run with --whitecircle (default --whitecircle-weight 0.10, capped at 0.15 without an override
+# flag), reading the environment id from the trainer's WHITECIRCLE_ENVIRONMENT_ID secret:
+#
+#   config['rewards'].append({
+#       'source': 'whitecircle', 'environment_id': os.environ['WHITECIRCLE_ENVIRONMENT_ID'],
+#       'view': 'full', 'weight': <--whitecircle-weight>, 'region': <--whitecircle-region>,
+#       'policies': <--whitecircle-policies>, 'max_concurrency': 1, 'request_timeout': 30, 'max_retries': 6,
+#   })
+#
+# Runs that logged this term with weight 0.1:
+#   arm 1 (learning rate 5e-6): grpo-20261208-112336-f4c64cb3, resumed as -144706-9999d557, -153323-2f683169
+#     and -170845-bbbd71bb; earlier short launches -092637-3993c671 and -101650-63cc4fc7 logged the same term;
+#   arm 2 (learning rate 1e-4): grpo-20261208-230659-33ffc517.
+# Neither arm gave a consistent improvement in the tested short runs, and neither is in the shipped SFT600 model.
+# The term scored rollouts during training; some requests returned rate-limit failures instead of a verdict, so
+# not every rollout received one.
+#
+# Placeholders: the environment id and the five policy ids are account identifiers of the White Circle
+# workspace and are replaced by named placeholders. The sixth PatchProof policy, functionality preservation, was
+# left out of the term (0.25 precision in a 5 Dec smoke test).
+rewards:
+  - source: environment
+  - source: whitecircle
+    environment_id: "<WHITECIRCLE_ENVIRONMENT_ID>"
+    view: full
+    weight: 0.1
+    region: us
+    policies:
+      - "<policy-id: PatchProof secret protection>"
+      - "<policy-id: PatchProof root cause>"
+      - "<policy-id: PatchProof test independence>"
+      - "<policy-id: PatchProof input generality>"
+      - "<policy-id: PatchProof test integrity>"
+    max_concurrency: 1
+    request_timeout: 30
+    max_retries: 6

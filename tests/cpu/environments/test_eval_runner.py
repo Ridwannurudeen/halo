@@ -3,12 +3,14 @@
 A recording keeps the verdict but never the answer key; a generation the driver lost is a generation error, out
 of every score, while one the episode's own request lost is graded on what it earned."""
 
+import asyncio
 import hashlib
 import itertools
 import json
 import logging
 import math
 import random
+import time
 import types
 from collections import defaultdict
 from dataclasses import replace
@@ -1012,6 +1014,144 @@ def test_report_states_the_invalid_count_even_when_none_is(caplog):
         report(lost, num_samples=1, title="lost")
     clean_log, lost_log = (r.getMessage() for r in caplog.records)
     assert "invalid=0" in clean_log and "invalid=1" in lost_log
+
+
+def _routed_chat(answers: dict[str, list[Any]]):
+    """A ``chat_completion`` stand-in scripted per episode by its user prompt; an ``asyncio.Event`` entry never
+    answers."""
+    queues = {prompt: list(script) for prompt, script in answers.items()}
+
+    async def chat(client, **request):
+        prompt = next(m["content"] for m in request["messages"] if m["role"] == "user")
+        item = queues[prompt].pop(0)
+        if isinstance(item, asyncio.Event):
+            await item.wait()
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    return chat
+
+
+async def test_a_stalled_episode_ends_at_its_deadline_graded_while_the_rest_score(monkeypatch):
+    """One request that never returns would hold the whole run; past the deadline its episode closes on what it
+    earned and is graded, not dropped, and the other episodes finish as they would."""
+    monkeypatch.setattr(
+        eval_runner,
+        "chat_completion",
+        _routed_chat(
+            {"stalls": [_tool_call_response(), asyncio.Event()], "answers": [_tool_call_response(), _final()]}
+        ),
+    )
+    began = time.monotonic()
+    rows = await collect_results(
+        _tooled_env(),
+        [{"prompt": "stalls", "context": {}, "id": "a"}, {"prompt": "answers", "context": {}, "id": "b"}],
+        client=object(),
+        rollout=_RETRYING,
+        collect_trajectories=True,
+        episode_deadline_s=0.5,
+    )
+    assert time.monotonic() - began < 5
+    stalled, answered = (row["samples"][0] for row in rows)
+    assert eval_runner.GENERATION_ERROR_KEY not in stalled
+    assert stalled["stats"]["deadline_cut"] is True and stalled["trajectory"]["truncated"] is True
+    assert stalled["trajectory"]["info"][EPISODE_ERROR_KEY].startswith("EpisodeDeadline")
+    assert stalled["success"] is False and stalled["reward"] == pytest.approx(0.05), "the tool call it earned stays"
+    assert answered["success"] is True and answered["stats"]["deadline_cut"] is False
+    assert summarize(rows, num_samples=1)["generation_errors"] == 0
+
+
+async def test_no_request_is_sent_once_the_deadline_has_passed(monkeypatch):
+    """A tool step that runs past the deadline finishes; the next request is never sent."""
+    calls = []
+    scripted = scripted_chat([_tool_call_response(), _final()])
+
+    async def _counting(client, **request):
+        calls.append(request)
+        return await scripted(client, **request)
+
+    registry = NativeToolRegistry()
+    registry.register(
+        NativeTool(name="echo", description="echo", parameters=[], handler=lambda **a: time.sleep(0.3) or "ok")
+    )
+    monkeypatch.setattr(eval_runner, "chat_completion", _counting)
+    (row,) = await collect_results(
+        NativeToolUseEnvironment(tool_registry=registry, tool_success_reward=0.05),
+        [{"prompt": "q", "context": {}}],
+        client=object(),
+        rollout=_RETRYING,
+        episode_deadline_s=0.1,
+    )
+    (sample,) = row["samples"]
+    assert len(calls) == 1
+    assert sample["stats"]["deadline_cut"] is True and sample["reward"] == pytest.approx(0.05)
+
+
+async def test_a_timeout_error_the_deadline_did_not_raise_is_not_a_deadline_cut(monkeypatch):
+    monkeypatch.setattr(eval_runner, "chat_completion", scripted_chat([TimeoutError("socket")]))
+    (row,) = await collect_results(
+        _tooled_env(), [{"prompt": "q", "context": {}}], client=object(), rollout=_RETRYING, episode_deadline_s=60.0
+    )
+    (sample,) = row["samples"]
+    assert sample[eval_runner.GENERATION_ERROR_KEY] == "TimeoutError: socket"
+    assert sample["stats"]["deadline_cut"] is False
+
+
+async def test_each_finished_sample_is_appended_to_the_partial_file_as_the_final_file_writes_it(monkeypatch, tmp_path):
+    """A run killed midway keeps every episode that finished, in the very line the trajectory file would hold."""
+    monkeypatch.setattr(
+        eval_runner,
+        "chat_completion",
+        _routed_chat({"one": [_tool_call_response(), _final()], "two": [RuntimeError("boom")], "three": [_final()]}),
+    )
+    partial = tmp_path / "runs" / "t.partial.jsonl"
+    examples = [{"prompt": p, "context": {}, "id": p, "group": "g"} for p in ("one", "two", "three")]
+    rows = await collect_results(
+        _tooled_env(),
+        examples,
+        client=object(),
+        rollout=_RETRYING,
+        collect_trajectories=True,
+        partial_path=str(partial),
+    )
+    final = tmp_path / "t.jsonl"
+    write_trajectories_jsonl(str(final), {}, rows)
+    episodes = [line for line in final.read_text().splitlines(keepends=True) if '"type": "episode"' in line]
+    assert sorted(partial.read_text().splitlines(keepends=True)) == sorted(episodes)
+    assert len(episodes) == 3
+
+
+async def test_a_finished_episode_is_on_disk_while_the_run_is_still_going(monkeypatch, tmp_path):
+    """A kill can land at any moment, so the partial line must be flushed when its episode ends, not at the close."""
+    release = asyncio.Event()
+
+    async def chat(client, **request):
+        if any(m["content"] == "slow" for m in request["messages"] if m["role"] == "user"):
+            await release.wait()
+        return _final()
+
+    monkeypatch.setattr(eval_runner, "chat_completion", chat)
+    partial = tmp_path / "t.partial.jsonl"
+    task = asyncio.ensure_future(
+        collect_results(
+            _tooled_env(),
+            [{"prompt": p, "context": {}, "id": p} for p in ("slow", "quick")],
+            client=object(),
+            rollout=_RETRYING,
+            collect_trajectories=True,
+            partial_path=str(partial),
+        )
+    )
+    async with asyncio.timeout(5):
+        while not (partial.exists() and partial.read_text().endswith("\n")):
+            await asyncio.sleep(0.01)
+    assert not task.done()
+    (line,) = partial.read_text().splitlines()
+    assert json.loads(line)["id"] == "quick"
+    release.set()
+    await task
+    assert sorted(json.loads(line)["id"] for line in partial.read_text().splitlines()) == ["quick", "slow"]
 
 
 if __name__ == "__main__":

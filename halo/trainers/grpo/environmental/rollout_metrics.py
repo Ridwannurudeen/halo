@@ -119,10 +119,12 @@ class RolloutMetricsMixin:
         self._total_rollout_latency += world.pop("async/total_rollout_latency")
         self._total_generation_tokens += int(world.pop("async/total_generation_tokens"))
         self._sound_truncation_alarm(world["episode/truncation_rate"], mode)
-        if mode == "train":
-            self._track_episode_error_round(world["episode/error_rate"], results)
         for key, value in world.items():
             self._metrics[mode][key].append(value)
+        if mode == "train":
+            self._track_episode_error_round(
+                world["episode/error_rate"], results, grader_fault_rate=world.get("episode/grader_fault")
+            )
 
     def _record_episode(self, metrics: WorldMetrics, result: RolloutResult, reasoning_tokens: int) -> None:
         truncated = float(bool(result.trajectory and result.trajectory.truncated))
@@ -199,7 +201,9 @@ class RolloutMetricsMixin:
             )
         self._truncation_alarmed = self._truncation_alarmed | {mode} if alarmed else self._truncation_alarmed - {mode}
 
-    def _track_episode_error_round(self, error_rate: float, results: list[RolloutResult]) -> None:
+    def _track_episode_error_round(
+        self, error_rate: float, results: list[RolloutResult], grader_fault_rate: float | None = None
+    ) -> None:
         """Raise on the ``episode_error_round_limit``-th train round in a row whose world-wide error rate is over
         ``episode_error_rate_limit``. Errored episodes train as masked rows, so a run that times out its slow episodes
         keeps training on the fast ones. Every rank reads the same world value, so all raise together."""
@@ -216,7 +220,11 @@ class RolloutMetricsMixin:
             f"{error_rate:.0%} of this train round's episodes errored or timed out, over episode_error_rate_limit="
             f"{limit} for {self._episode_error_rounds} round(s) in a row (an example: {sample})"
         )
+        if grader_fault_rate is not None:
+            detail += f"; episode/grader_fault={grader_fault_rate:g}"
         if self._episode_error_rounds >= cfg.episode_error_round_limit:
+            if is_global_main_process():
+                logger.error(detail)
             raise RuntimeError(
                 f"{detail}. The batch is the episodes that finished, biased toward short answers, or the rollout "
                 f"path is down. A timeout means a turn outran request_timeout={cfg.request_timeout:g}s at "

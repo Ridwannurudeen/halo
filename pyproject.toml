@@ -186,6 +186,10 @@ ignore = [
 "docker/nccl_pin.py" = ["T20"]
 # Build-time patch and check scripts for the SGLang image: the build log is where they report.
 "docker/sglang/patches/*.py" = ["T20"]
+# Competition entry: its modules are CLIs (prints are the interface), and they import the heavy or optional deps
+# (transformers, datasets, huggingface_hub, ML-KEM/ML-DSA, the halo stack) inside the function that needs them so the
+# package and its tests import on hosts without them.
+"competition/**" = ["T20", "PLC0415"]
 
 [tool.ruff.lint.isort]
 # Pin import grouping (I001) so it is deterministic regardless of stray directories at the repo root:

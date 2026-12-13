@@ -1,0 +1,218 @@
+diff --git a/results-space/loaders.py b/results-space/loaders.py
+--- a/results-space/loaders.py
++++ b/results-space/loaders.py
+@@ -378,2 +378,4 @@
+-                "score": int(score),
+-                "strict_score": int(info.get(f"{SCORE_KEYS.get(metric)}_strict", 0)),
++                "score": 0 if generation_error else int(score),
++                "strict_score": 0
++                if generation_error
++                else int(info.get(f"{SCORE_KEYS.get(metric)}_strict", 0)),
+@@ -381 +383 @@
+-                "submitted": bool(info.get("patch_submitted")),
++                "submitted": not generation_error and bool(info.get("patch_submitted")),
+@@ -508 +510,3 @@
+-        return "base" if self.summary["mode"] == "base" else "tuned"
++        return self.summary.get(
++            "role", "base" if self.summary["mode"] == "base" else "tuned"
++        )
+@@ -521,5 +525 @@
+-    scores = [
+-        e["score"]
+-        for e in episodes
+-        if e["metric"] == metric and not e["generation_error"]
+-    ]
++    scores = [e["score"] for e in episodes if e["metric"] == metric]
+@@ -716,0 +717 @@
++            "role",
+@@ -722,0 +724,2 @@
++        if "role" in summary and summary["role"] not in ("base", "tuned"):
++            raise ValueError("Summary role must be base or tuned")
+@@ -825,3 +828 @@
+-        bucketed = [
+-            e for e in episodes if e["metric"] in METRICS and not e["generation_error"]
+-        ]
++        bucketed = [e for e in episodes if e["metric"] in METRICS]
+@@ -858,5 +859 @@
+-            selected = [
+-                e
+-                for e in episodes
+-                if e["metric"] == metric and not e["generation_error"]
+-            ]
++            selected = [e for e in episodes if e["metric"] == metric]
+@@ -932,2 +929 @@
+-                if not e["generation_error"]
+-                and run_tasks.get(e["id"], {}).get("family") == family
++                if run_tasks.get(e["id"], {}).get("family") == family
+@@ -995,3 +991 @@
+-        scored = [
+-            e for e in episodes if e["metric"] == metric and not e["generation_error"]
+-        ]
++        scored = [e for e in episodes if e["metric"] == metric]
+@@ -1239 +1233 @@
+-                    if e["metric"] == metric and not e["generation_error"]
++                    if e["metric"] == metric
+diff --git a/results-space/sanitize.py b/results-space/sanitize.py
+--- a/results-space/sanitize.py
++++ b/results-space/sanitize.py
+@@ -51,0 +52 @@
++    "role",
+@@ -217,0 +219,6 @@
++        result["info"].setdefault("metric", result.get("group"))
++        for key in ("exploitfix", "pq_ready", "exploitfix_strict", "pq_ready_strict"):
++            result["info"][key] = 0
++        result["info"]["patch_submitted"] = False
++        result["info"]["completed"] = False
++        result["info"]["patchproof_graded_source"] = None
+diff --git a/results-space/tests/test_loaders.py b/results-space/tests/test_loaders.py
+--- a/results-space/tests/test_loaders.py
++++ b/results-space/tests/test_loaders.py
+@@ -132 +132,2 @@
+-def test_generation_error_excluded(tmp_path):
++@pytest.mark.parametrize("metric", ["exploitfix", "pq"])
++def test_generation_error_counts_as_zero_even_with_stale_pass(tmp_path, metric):
+@@ -138,0 +140,3 @@
++    row["group"] = row["info"]["metric"] = metric
++    for key in ("exploitfix", "pq_ready", "exploitfix_strict", "pq_ready_strict"):
++        row["info"][key] = 1
+@@ -144 +148,81 @@
+-    assert rate(episodes, "pq") == (None, 0)
++    assert rate(episodes, metric) == (0.0, 1)
++    assert episodes[0]["score"] == episodes[0]["strict_score"] == 0
++    assert not episodes[0]["submitted"]
++
++
++def test_explicit_role_overrides_legacy_mode_and_keeps_old_summaries(copied):
++    for seed in (11, 22):
++        change_summary(copied, f"tuned-seed{seed}", mode="base", role="tuned")
++    dataset = load_dataset(copied)
++    assert [run.role for run in dataset.runs] == ["base", "tuned", "base", "tuned"]
++    assert all(run.summary["mode"] == "base" for run in dataset.runs)
++    assert all(row[8] > 0 for row in paired_rows(dataset))
++
++
++def test_explicit_base_role_overrides_adapter_mode(copied):
++    for seed in (11, 22):
++        change_summary(copied, f"base-seed{seed}", mode="adapter-test", role="base")
++    assert [run.role for run in load_dataset(copied).runs] == [
++        "base",
++        "tuned",
++        "base",
++        "tuned",
++    ]
++
++
++@pytest.mark.parametrize("role", [None, True, 1, "invalid", {}])
++def test_invalid_explicit_role_is_rejected(copied, role):
++    change_summary(copied, "base-seed11", role=role)
++    with pytest.raises(ValueError, match="role"):
++        load_dataset(copied)
++
++
++def test_generation_error_stays_in_summary_export_and_pair_denominators(copied):
++    run = copied / "runs/base-seed11"
++    trajectory = run / "public_trajectories.jsonl"
++    episodes = [json.loads(line) for line in trajectory.read_text().splitlines()]
++    failed = next(
++        episode
++        for episode in episodes
++        if episode["group"] == "pq" and not episode["info"]["pq_ready"]
++    )
++    failed["generation_error"] = True
++    failed["info"]["patch_submitted"] = False
++    failed["info"]["completed"] = False
++    failed["info"]["graded_patch_source"] = None
++    failed["info"]["patchproof_graded_source"] = None
++    trajectory.write_text("\n".join(json.dumps(episode) for episode in episodes))
++    verdict_path = run / "public_verdicts.jsonl"
++    verdicts = [json.loads(line) for line in verdict_path.read_text().splitlines()]
++    for verdict in verdicts:
++        if verdict["id"] == failed["id"]:
++            verdict.update(graded_source=None, grade_stage="grading_error", cases=[])
++    verdict_path.write_text("\n".join(json.dumps(verdict) for verdict in verdicts))
++    summary_path = next(run.glob("summary-seed*.json"))
++    summary = json.loads(summary_path.read_text())
++    summary["generation_errors"] = 1
++    summary["submit_rate"] = 0.75
++    summary["by_metric"]["pq"]["generation_errors"] = 1
++    summary["by_metric"]["pq"].update(submitted=1, submit_rate=0.5)
++    summary["judged_subset"]["items_scored"] = 3
++    summary_path.write_text(json.dumps(summary))
++
++    dataset = load_dataset(copied)
++    headline = next(
++        row
++        for row in headline_rows(dataset)
++        if row[0] == "Base" and row[1].startswith("Seed 11") and row[2] == "PQ-Ready@1"
++    )
++    assert headline[3:5] == ["50.0%", 2] and headline[8] == 1
++    dataset.paired = []
++    paired = next(
++        row for row in paired_rows(dataset) if row[0] == "11" and row[1] == "PQ-Ready@1"
++    )
++    assert paired[8] == 2 and paired[5:7] == [0, 0]
++    dataset.aggregates = {}
++    family = next(
++        row
++        for row in family_rows(dataset, "pq_kem_rsa")
++        if row[0] == "Base" and row[1] == "PQ-Ready@1"
++    )
++    assert family[3] == 2
+diff --git a/results-space/tests/test_sanitize.py b/results-space/tests/test_sanitize.py
+--- a/results-space/tests/test_sanitize.py
++++ b/results-space/tests/test_sanitize.py
+@@ -99,0 +100,54 @@
++def test_generation_error_sanitization_zeros_every_score():
++    row = {
++        "type": "episode",
++        "id": "a",
++        "group": "pq",
++        "generation_error": "ConnectionError: private detail",
++        "info": {
++            "metric": "pq",
++            "exploitfix": 1,
++            "pq_ready": 1,
++            "exploitfix_strict": 1,
++            "pq_ready_strict": 1,
++            "patch_submitted": True,
++            "completed": True,
++            "patchproof_graded_source": "workspace",
++            "graded_patch_source": "stale source",
++        },
++    }
++    episode = sanitize_episode(row)
++    assert episode["generation_error"] is True
++    assert all(
++        episode["info"][key] == 0
++        for key in ("exploitfix", "pq_ready", "exploitfix_strict", "pq_ready_strict")
++    )
++    assert episode["info"]["graded_patch_source"] is None
++    assert episode["info"]["patchproof_graded_source"] is None
++    assert not episode["info"]["patch_submitted"] and not episode["info"]["completed"]
++
++
++def test_generation_error_without_info_round_trips_to_loader(tmp_path):
++    from loaders import load_episodes, rate
++
++    episode = sanitize_episode(
++        {
++            "type": "episode",
++            "id": "a",
++            "group": "pq",
++            "generation_error": "ConnectionError: private detail",
++        }
++    )
++    path = tmp_path / "public_trajectories.jsonl"
++    path.write_text(json.dumps(episode))
++    assert rate(load_episodes(path, {}), "pq") == (0.0, 1)
++
++
++def test_sanitizer_preserves_explicit_model_role():
++    from sanitize import sanitize_summary
++
++    summary = sanitize_summary(
++        {"mode": "base", "role": "tuned", "judged_subset": {}}, []
++    )
++    assert summary["mode"] == "base" and summary["role"] == "tuned"
++
++

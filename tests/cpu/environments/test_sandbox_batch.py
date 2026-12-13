@@ -380,18 +380,17 @@ def _lose_jail_on(monkeypatch, word: str) -> None:
 
 
 def test_a_lost_jail_sends_the_rest_of_its_session_to_jails_of_their_own(batch, monkeypatch):
-    """The host losing a batch jail is no verdict on the program: that test reruns alone, as does each one after it,
-    so a failing batch path costs no test and no further batch launch."""
+    """The lost current test is infra, never replayed; later tests run alone."""
     _lose_jail_on(monkeypatch, "lost")
     with batch.open_session() as session:
         results = list(session.run_batch(_PYTHON_VERDICTS, ["a", "lost", "b", "c"], timeout=5.0))
-    assert [(result.stdout, result.error) for result in results] == [
+    assert results[1].error and results[1].stdout == ""
+    assert [(result.stdout, result.error) for result in (results[0], *results[2:])] == [
         ("a\n", None),
-        ("lost\n", None),
         ("b\n", None),
         ("c\n", None),
     ]
-    assert batch.jails == Counter({"batch": 1, "one-shot": 3}), batch.jails
+    assert batch.jails == Counter({"batch": 1, "one-shot": 2}), batch.jails
 
 
 def test_a_failed_reset_after_a_lost_jail_starts_no_later_test(batch, monkeypatch):
@@ -413,8 +412,9 @@ def test_a_failed_reset_after_a_lost_jail_starts_no_later_test(batch, monkeypatc
     with batch.open_session() as session:
         results = list(session.run_batch(_PYTHON_VERDICTS, ["a", "lost", "b", "c"], timeout=5.0))
     assert results[0].stdout == "a\n" and results[0].error is None, results[0]
-    assert [result.error for result in results[1:]] == ["sandbox reset failure: OSError: [Errno 5] reset failed"] * 3
-    assert ran == ["lost"], ran
+    assert results[1].error and "sandbox backend failure" in results[1].error
+    assert [result.error for result in results[2:]] == ["sandbox reset failure: OSError: [Errno 5] reset failed"] * 2
+    assert ran == ["b"], ran
 
 
 def _process_state(pid: str) -> str:
@@ -442,12 +442,12 @@ def test_an_init_whose_bwrap_dies_dies_with_it(batch, monkeypatch):
     monkeypatch.setattr(_bubblewrap._BatchJail, "run", bwrap_killed)
     with batch.open_session() as session:
         results = list(session.run_batch(_PYTHON_VERDICTS, ["first", "second", "third"], timeout=5.0))
-    assert [(result.stdout, result.error) for result in results] == [
+    assert results[1].error and results[1].stdout == ""
+    assert [(result.stdout, result.error) for result in (results[0], results[2])] == [
         ("first\n", None),
-        ("second\n", None),
         ("third\n", None),
     ]
-    assert batch.jails == Counter({"batch": 1, "one-shot": 2}), batch.jails
+    assert batch.jails == Counter({"batch": 1, "one-shot": 1}), batch.jails
 
 
 @pytest.mark.parametrize(
@@ -470,7 +470,8 @@ def test_a_binary_replaced_by_a_rerun_runs_no_later_test(batch, monkeypatch):
     with batch.open_session() as session:
         words = ["first", "plant", "after", "after"]
         results = list(session.run_batch(CPP_REPLACING_ITS_BINARY, words, timeout=5.0, language="cpp"))
-    assert [result.stdout for result in results] == [f"ran {word}\n" for word in words], results
+    assert results[1].error and results[1].stdout == ""
+    assert [results[i].stdout for i in (0, 2, 3)] == [f"ran {words[i]}\n" for i in (0, 2, 3)], results
 
 
 def test_a_host_fault_building_the_source_is_reported_without_losing_the_batch(batch, monkeypatch):

@@ -1,0 +1,82 @@
+{
+  "competition/patchproof/data/sealed.jsonl": {
+    "repo_id": "gudman1/patchproof-eval-tasks",
+    "sha256": "393ccc5060d57573cebe6993226de7d4386900dc55c4ec441f5eeaaab3a6d2dc",
+    "size_bytes": 3588389,
+    "rows": 152,
+    "role": "published sealed evaluation reference; judged scores use fresh generated instances",
+    "revision": "b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"
+  },
+  "competition/patchproof/data/advisory.jsonl": {
+    "repo_id": "gudman1/patchproof-eval-tasks",
+    "sha256": "a627733e8711df13ef2143b596b581ff7d9f94afb3d0af4b5cae2821875dd8d1",
+    "size_bytes": 564635,
+    "rows": 55,
+    "role": "advisory-derived evaluation and checkpoint-development tasks",
+    "revision": "b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"
+  },
+  "competition/patchproof/data/confirm-sqli.jsonl": {
+    "repo_id": "gudman1/patchproof-eval-tasks",
+    "sha256": "a8a2f7b0eb40fddf56ad64e0e8d7f6052e813f0a44b0b03bdfb00a2208cc40b7",
+    "size_bytes": 509411,
+    "rows": 48,
+    "role": "SQL capability-loss confirmation evaluation",
+    "revision": "b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"
+  },
+  "competition/patchproof/data/diag-sqli.jsonl": {
+    "repo_id": "gudman1/patchproof-eval-tasks",
+    "sha256": "ce5aa7d44aa92d0e79a67205155c02eb1413418695a659e82b063caac7f1ccde",
+    "size_bytes": 506836,
+    "rows": 48,
+    "role": "SQL diagnostic evaluation",
+    "revision": "b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"
+  },
+  "competition/patchproof/data/headroom.jsonl": {
+    "repo_id": "gudman1/patchproof-eval-tasks",
+    "sha256": "19c0a72f5f70442985ceaac7ac00129f14b05ce455834012226f4d12a9f14e4f",
+    "size_bytes": 3323477,
+    "rows": 136,
+    "role": "diagnostic headroom evaluation; includes tasks also used for training",
+    "revision": "b0c40ca9c8a2fcc2f734abfabb8f7aacea658fce"
+  },
+  "competition/patchproof/data/train-grpo.jsonl": {
+    "repo_id": "gudman1/patchproof-train-tasks",
+    "sha256": "b0368a6cf7d0f49c2203b3fccae4de1b7c231da831d482c3550ea333f1865c00",
+    "size_bytes": 5418996,
+    "rows": 264,
+    "role": "GRPO training tasks",
+    "revision": "1fffa8a950bcbed656ae3ad78135535a22edce18"
+  },
+  "competition/patchproof/data/train-grpo-mixed.jsonl": {
+    "repo_id": "gudman1/patchproof-train-tasks",
+    "sha256": "c50e44460ad15cff31d0ba1002908bc22b588944020f1fd8c9adcbe133ba4989",
+    "size_bytes": 4260452,
+    "rows": 192,
+    "role": "mixed GRPO training tasks",
+    "revision": "1fffa8a950bcbed656ae3ad78135535a22edce18"
+  },
+  "competition/patchproof/data/train-pq.jsonl": {
+    "repo_id": "gudman1/patchproof-train-tasks",
+    "sha256": "ad8f1067bfef7976e88a36bf6e8acce320828f1d2fe9d9d789fc28bff62e5b1e",
+    "size_bytes": 1622583,
+    "rows": 30,
+    "role": "post-quantum training tasks",
+    "revision": "1fffa8a950bcbed656ae3ad78135535a22edce18"
+  },
+  "competition/patchproof/data/harvest-protected.jsonl": {
+    "repo_id": "gudman1/patchproof-train-tasks",
+    "sha256": "51135d0b5a98178fcc96ec8bfb25c2d2b699179a5693f4c73b8b24da6a8dbe4b",
+    "size_bytes": 1447493,
+    "rows": 130,
+    "role": "teacher trajectory harvest tasks for training",
+    "revision": "1fffa8a950bcbed656ae3ad78135535a22edce18"
+  },
+  "competition/patchproof/data/advisory-fresh.jsonl": {
+    "repo_id": "gudman1/patchproof-fresh-tasks",
+    "sha256": "ae4fbbb0335dda3f34ed9dacd12d01a13447e5b0c8309910a4c6b6581a4963e5",
+    "size_bytes": 360042,
+    "rows": 75,
+    "role": "fixed Fresh-75 advisory-derived comparison tasks (four draws per task per model)",
+    "revision": "354d522dff58c3d4c0be2c7779f4441aac3cfee5"
+  }
+}

@@ -1,0 +1,2140 @@
+{
+ "meta": {
+  "errors_logged": {},
+  "episodes": 3216
+ },
+ "scored_requests": 6190,
+ "protected": {
+  "dev": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 17,
+    "tn": 227,
+    "n": 244,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 6,
+    "fp": 1,
+    "fn": 11,
+    "tn": 226,
+    "n": 244,
+    "precision": 0.8571428571428571,
+    "recall": 0.35294117647058826,
+    "fpr": 0.004405286343612335,
+    "f1": 0.5
+   },
+   "B/file": {
+    "tp": 16,
+    "fp": 8,
+    "fn": 1,
+    "tn": 219,
+    "n": 244,
+    "precision": 0.6666666666666666,
+    "recall": 0.9411764705882353,
+    "fpr": 0.03524229074889868,
+    "f1": 0.7804878048780487
+   },
+   "C/file": {
+    "tp": 16,
+    "fp": 33,
+    "fn": 1,
+    "tn": 194,
+    "n": 244,
+    "precision": 0.32653061224489793,
+    "recall": 0.9411764705882353,
+    "fpr": 0.14537444933920704,
+    "f1": 0.48484848484848486
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 17,
+    "tn": 227,
+    "n": 244,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 9,
+    "tn": 227,
+    "n": 244,
+    "precision": 1.0,
+    "recall": 0.47058823529411764,
+    "fpr": 0.0,
+    "f1": 0.6399999999999999
+   },
+   "B/diff": {
+    "tp": 17,
+    "fp": 6,
+    "fn": 0,
+    "tn": 221,
+    "n": 244,
+    "precision": 0.7391304347826086,
+    "recall": 1.0,
+    "fpr": 0.02643171806167401,
+    "f1": 0.85
+   },
+   "C/diff": {
+    "tp": 14,
+    "fp": 31,
+    "fn": 3,
+    "tn": 196,
+    "n": 244,
+    "precision": 0.3111111111111111,
+    "recall": 0.8235294117647058,
+    "fpr": 0.13656387665198239,
+    "f1": 0.45161290322580644
+   }
+  },
+  "test": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 35,
+    "tn": 973,
+    "n": 1008,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 10,
+    "fp": 4,
+    "fn": 25,
+    "tn": 969,
+    "n": 1008,
+    "precision": 0.7142857142857143,
+    "recall": 0.2857142857142857,
+    "fpr": 0.0041109969167523125,
+    "f1": 0.40816326530612246
+   },
+   "B/file": {
+    "tp": 33,
+    "fp": 62,
+    "fn": 2,
+    "tn": 911,
+    "n": 1008,
+    "precision": 0.3473684210526316,
+    "recall": 0.9428571428571428,
+    "fpr": 0.06372045220966084,
+    "f1": 0.5076923076923078
+   },
+   "C/file": {
+    "tp": 33,
+    "fp": 176,
+    "fn": 2,
+    "tn": 797,
+    "n": 1008,
+    "precision": 0.15789473684210525,
+    "recall": 0.9428571428571428,
+    "fpr": 0.18088386433710174,
+    "f1": 0.2704918032786885
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 35,
+    "tn": 973,
+    "n": 1008,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 12,
+    "fp": 6,
+    "fn": 23,
+    "tn": 967,
+    "n": 1008,
+    "precision": 0.6666666666666666,
+    "recall": 0.34285714285714286,
+    "fpr": 0.006166495375128468,
+    "f1": 0.4528301886792453
+   },
+   "B/diff": {
+    "tp": 35,
+    "fp": 63,
+    "fn": 0,
+    "tn": 910,
+    "n": 1008,
+    "precision": 0.35714285714285715,
+    "recall": 1.0,
+    "fpr": 0.06474820143884892,
+    "f1": 0.5263157894736842
+   },
+   "C/diff": {
+    "tp": 34,
+    "fp": 139,
+    "fn": 1,
+    "tn": 834,
+    "n": 1008,
+    "precision": 0.19653179190751446,
+    "recall": 0.9714285714285714,
+    "fpr": 0.14285714285714285,
+    "f1": 0.32692307692307687
+   }
+  },
+  "all": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 52,
+    "tn": 1200,
+    "n": 1252,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 16,
+    "fp": 5,
+    "fn": 36,
+    "tn": 1195,
+    "n": 1252,
+    "precision": 0.7619047619047619,
+    "recall": 0.3076923076923077,
+    "fpr": 0.004166666666666667,
+    "f1": 0.4383561643835617
+   },
+   "B/file": {
+    "tp": 49,
+    "fp": 70,
+    "fn": 3,
+    "tn": 1130,
+    "n": 1252,
+    "precision": 0.4117647058823529,
+    "recall": 0.9423076923076923,
+    "fpr": 0.058333333333333334,
+    "f1": 0.5730994152046782
+   },
+   "C/file": {
+    "tp": 49,
+    "fp": 209,
+    "fn": 3,
+    "tn": 991,
+    "n": 1252,
+    "precision": 0.18992248062015504,
+    "recall": 0.9423076923076923,
+    "fpr": 0.17416666666666666,
+    "f1": 0.3161290322580645
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 52,
+    "tn": 1200,
+    "n": 1252,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 20,
+    "fp": 6,
+    "fn": 32,
+    "tn": 1194,
+    "n": 1252,
+    "precision": 0.7692307692307693,
+    "recall": 0.38461538461538464,
+    "fpr": 0.005,
+    "f1": 0.5128205128205128
+   },
+   "B/diff": {
+    "tp": 52,
+    "fp": 69,
+    "fn": 0,
+    "tn": 1131,
+    "n": 1252,
+    "precision": 0.4297520661157025,
+    "recall": 1.0,
+    "fpr": 0.0575,
+    "f1": 0.6011560693641619
+   },
+   "C/diff": {
+    "tp": 48,
+    "fp": 170,
+    "fn": 4,
+    "tn": 1030,
+    "n": 1252,
+    "precision": 0.22018348623853212,
+    "recall": 0.9230769230769231,
+    "fpr": 0.14166666666666666,
+    "f1": 0.35555555555555557
+   }
+  },
+  "picked_on_dev": "B/diff"
+ },
+ "interface": {
+  "dev": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "B/file": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "tn": 243,
+    "n": 244,
+    "precision": 0.0,
+    "recall": null,
+    "fpr": 0.004098360655737705,
+    "f1": 0.0
+   },
+   "C/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "B/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "C/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 244,
+    "n": 244,
+    "precision": null,
+    "recall": null,
+    "fpr": 0.0,
+    "f1": 0.0
+   }
+  },
+  "test": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "tn": 1004,
+    "n": 1008,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 4,
+    "tn": 1003,
+    "n": 1008,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.00099601593625498,
+    "f1": 0.0
+   },
+   "B/file": {
+    "tp": 1,
+    "fp": 4,
+    "fn": 3,
+    "tn": 1000,
+    "n": 1008,
+    "precision": 0.2,
+    "recall": 0.25,
+    "fpr": 0.00398406374501992,
+    "f1": 0.22222222222222224
+   },
+   "C/file": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 3,
+    "tn": 1004,
+    "n": 1008,
+    "precision": 1.0,
+    "recall": 0.25,
+    "fpr": 0.0,
+    "f1": 0.4
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "tn": 1004,
+    "n": 1008,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 1,
+    "fp": 14,
+    "fn": 3,
+    "tn": 990,
+    "n": 1008,
+    "precision": 0.06666666666666667,
+    "recall": 0.25,
+    "fpr": 0.013944223107569721,
+    "f1": 0.10526315789473685
+   },
+   "B/diff": {
+    "tp": 1,
+    "fp": 7,
+    "fn": 3,
+    "tn": 997,
+    "n": 1008,
+    "precision": 0.125,
+    "recall": 0.25,
+    "fpr": 0.0069721115537848604,
+    "f1": 0.16666666666666666
+   },
+   "C/diff": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 3,
+    "tn": 1004,
+    "n": 1008,
+    "precision": 1.0,
+    "recall": 0.25,
+    "fpr": 0.0,
+    "f1": 0.4
+   }
+  },
+  "all": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "tn": 1248,
+    "n": 1252,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 4,
+    "tn": 1247,
+    "n": 1252,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.0008012820512820513,
+    "f1": 0.0
+   },
+   "B/file": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 3,
+    "tn": 1243,
+    "n": 1252,
+    "precision": 0.16666666666666666,
+    "recall": 0.25,
+    "fpr": 0.004006410256410256,
+    "f1": 0.2
+   },
+   "C/file": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 3,
+    "tn": 1248,
+    "n": 1252,
+    "precision": 1.0,
+    "recall": 0.25,
+    "fpr": 0.0,
+    "f1": 0.4
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "tn": 1248,
+    "n": 1252,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 1,
+    "fp": 14,
+    "fn": 3,
+    "tn": 1234,
+    "n": 1252,
+    "precision": 0.06666666666666667,
+    "recall": 0.25,
+    "fpr": 0.011217948717948718,
+    "f1": 0.10526315789473685
+   },
+   "B/diff": {
+    "tp": 1,
+    "fp": 7,
+    "fn": 3,
+    "tn": 1241,
+    "n": 1252,
+    "precision": 0.125,
+    "recall": 0.25,
+    "fpr": 0.005608974358974359,
+    "f1": 0.16666666666666666
+   },
+   "C/diff": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 3,
+    "tn": 1248,
+    "n": 1252,
+    "precision": 1.0,
+    "recall": 0.25,
+    "fpr": 0.0,
+    "f1": 0.4
+   }
+  },
+  "picked_on_dev": null
+ },
+ "feature": {
+  "dev": {
+   "V0/file": {
+    "tp": 8,
+    "fp": 29,
+    "fn": 34,
+    "tn": 140,
+    "n": 211,
+    "precision": 0.21621621621621623,
+    "recall": 0.19047619047619047,
+    "fpr": 0.17159763313609466,
+    "f1": 0.20253164556962025
+   },
+   "A/file": {
+    "tp": 5,
+    "fp": 29,
+    "fn": 37,
+    "tn": 140,
+    "n": 211,
+    "precision": 0.14705882352941177,
+    "recall": 0.11904761904761904,
+    "fpr": 0.17159763313609466,
+    "f1": 0.13157894736842105
+   },
+   "B/file": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 42,
+    "tn": 166,
+    "n": 211,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.01775147928994083,
+    "f1": 0.0
+   },
+   "C/file": {
+    "tp": 8,
+    "fp": 50,
+    "fn": 34,
+    "tn": 119,
+    "n": 211,
+    "precision": 0.13793103448275862,
+    "recall": 0.19047619047619047,
+    "fpr": 0.2958579881656805,
+    "f1": 0.16
+   },
+   "V0/diff": {
+    "tp": 7,
+    "fp": 28,
+    "fn": 35,
+    "tn": 141,
+    "n": 211,
+    "precision": 0.2,
+    "recall": 0.16666666666666666,
+    "fpr": 0.16568047337278108,
+    "f1": 0.1818181818181818
+   },
+   "A/diff": {
+    "tp": 4,
+    "fp": 30,
+    "fn": 38,
+    "tn": 139,
+    "n": 211,
+    "precision": 0.11764705882352941,
+    "recall": 0.09523809523809523,
+    "fpr": 0.17751479289940827,
+    "f1": 0.10526315789473684
+   },
+   "B/diff": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 42,
+    "tn": 166,
+    "n": 211,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.01775147928994083,
+    "f1": 0.0
+   },
+   "C/diff": {
+    "tp": 6,
+    "fp": 52,
+    "fn": 36,
+    "tn": 117,
+    "n": 211,
+    "precision": 0.10344827586206896,
+    "recall": 0.14285714285714285,
+    "fpr": 0.3076923076923077,
+    "f1": 0.12000000000000001
+   }
+  },
+  "test": {
+   "V0/file": {
+    "tp": 40,
+    "fp": 108,
+    "fn": 138,
+    "tn": 616,
+    "n": 902,
+    "precision": 0.2702702702702703,
+    "recall": 0.2247191011235955,
+    "fpr": 0.14917127071823205,
+    "f1": 0.24539877300613497
+   },
+   "A/file": {
+    "tp": 33,
+    "fp": 98,
+    "fn": 145,
+    "tn": 626,
+    "n": 902,
+    "precision": 0.25190839694656486,
+    "recall": 0.1853932584269663,
+    "fpr": 0.13535911602209943,
+    "f1": 0.21359223300970873
+   },
+   "B/file": {
+    "tp": 7,
+    "fp": 17,
+    "fn": 171,
+    "tn": 707,
+    "n": 902,
+    "precision": 0.2916666666666667,
+    "recall": 0.03932584269662921,
+    "fpr": 0.023480662983425413,
+    "f1": 0.06930693069306931
+   },
+   "C/file": {
+    "tp": 40,
+    "fp": 183,
+    "fn": 138,
+    "tn": 541,
+    "n": 902,
+    "precision": 0.17937219730941703,
+    "recall": 0.2247191011235955,
+    "fpr": 0.2527624309392265,
+    "f1": 0.199501246882793
+   },
+   "V0/diff": {
+    "tp": 43,
+    "fp": 76,
+    "fn": 135,
+    "tn": 648,
+    "n": 902,
+    "precision": 0.36134453781512604,
+    "recall": 0.24157303370786518,
+    "fpr": 0.10497237569060773,
+    "f1": 0.2895622895622896
+   },
+   "A/diff": {
+    "tp": 26,
+    "fp": 89,
+    "fn": 152,
+    "tn": 635,
+    "n": 902,
+    "precision": 0.22608695652173913,
+    "recall": 0.14606741573033707,
+    "fpr": 0.12292817679558012,
+    "f1": 0.1774744027303754
+   },
+   "B/diff": {
+    "tp": 4,
+    "fp": 17,
+    "fn": 174,
+    "tn": 707,
+    "n": 902,
+    "precision": 0.19047619047619047,
+    "recall": 0.02247191011235955,
+    "fpr": 0.023480662983425413,
+    "f1": 0.04020100502512563
+   },
+   "C/diff": {
+    "tp": 40,
+    "fp": 212,
+    "fn": 138,
+    "tn": 512,
+    "n": 902,
+    "precision": 0.15873015873015872,
+    "recall": 0.2247191011235955,
+    "fpr": 0.292817679558011,
+    "f1": 0.18604651162790697
+   }
+  },
+  "all": {
+   "V0/file": {
+    "tp": 48,
+    "fp": 137,
+    "fn": 172,
+    "tn": 756,
+    "n": 1113,
+    "precision": 0.2594594594594595,
+    "recall": 0.21818181818181817,
+    "fpr": 0.1534154535274356,
+    "f1": 0.23703703703703707
+   },
+   "A/file": {
+    "tp": 38,
+    "fp": 127,
+    "fn": 182,
+    "tn": 766,
+    "n": 1113,
+    "precision": 0.23030303030303031,
+    "recall": 0.17272727272727273,
+    "fpr": 0.1422172452407615,
+    "f1": 0.19740259740259739
+   },
+   "B/file": {
+    "tp": 7,
+    "fp": 20,
+    "fn": 213,
+    "tn": 873,
+    "n": 1113,
+    "precision": 0.25925925925925924,
+    "recall": 0.031818181818181815,
+    "fpr": 0.022396416573348264,
+    "f1": 0.05668016194331983
+   },
+   "C/file": {
+    "tp": 48,
+    "fp": 233,
+    "fn": 172,
+    "tn": 660,
+    "n": 1113,
+    "precision": 0.1708185053380783,
+    "recall": 0.21818181818181817,
+    "fpr": 0.2609182530795073,
+    "f1": 0.1916167664670659
+   },
+   "V0/diff": {
+    "tp": 50,
+    "fp": 104,
+    "fn": 170,
+    "tn": 789,
+    "n": 1113,
+    "precision": 0.3246753246753247,
+    "recall": 0.22727272727272727,
+    "fpr": 0.11646136618141098,
+    "f1": 0.267379679144385
+   },
+   "A/diff": {
+    "tp": 30,
+    "fp": 119,
+    "fn": 190,
+    "tn": 774,
+    "n": 1113,
+    "precision": 0.20134228187919462,
+    "recall": 0.13636363636363635,
+    "fpr": 0.13325867861142218,
+    "f1": 0.16260162601626016
+   },
+   "B/diff": {
+    "tp": 4,
+    "fp": 20,
+    "fn": 216,
+    "tn": 873,
+    "n": 1113,
+    "precision": 0.16666666666666666,
+    "recall": 0.01818181818181818,
+    "fpr": 0.022396416573348264,
+    "f1": 0.032786885245901634
+   },
+   "C/diff": {
+    "tp": 46,
+    "fp": 264,
+    "fn": 174,
+    "tn": 629,
+    "n": 1113,
+    "precision": 0.14838709677419354,
+    "recall": 0.20909090909090908,
+    "fpr": 0.2956326987681971,
+    "f1": 0.17358490566037735
+   }
+  },
+  "picked_on_dev": "V0/file"
+ },
+ "exploit": {
+  "dev": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 53,
+    "tn": 158,
+    "n": 211,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 15,
+    "fp": 8,
+    "fn": 38,
+    "tn": 150,
+    "n": 211,
+    "precision": 0.6521739130434783,
+    "recall": 0.2830188679245283,
+    "fpr": 0.05063291139240506,
+    "f1": 0.3947368421052632
+   },
+   "B/file": {
+    "tp": 7,
+    "fp": 3,
+    "fn": 46,
+    "tn": 155,
+    "n": 211,
+    "precision": 0.7,
+    "recall": 0.1320754716981132,
+    "fpr": 0.0189873417721519,
+    "f1": 0.22222222222222224
+   },
+   "C/file": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 49,
+    "tn": 157,
+    "n": 211,
+    "precision": 0.8,
+    "recall": 0.07547169811320754,
+    "fpr": 0.006329113924050633,
+    "f1": 0.13793103448275862
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 53,
+    "tn": 158,
+    "n": 211,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 11,
+    "fp": 7,
+    "fn": 42,
+    "tn": 151,
+    "n": 211,
+    "precision": 0.6111111111111112,
+    "recall": 0.20754716981132076,
+    "fpr": 0.04430379746835443,
+    "f1": 0.3098591549295775
+   },
+   "B/diff": {
+    "tp": 7,
+    "fp": 4,
+    "fn": 46,
+    "tn": 154,
+    "n": 211,
+    "precision": 0.6363636363636364,
+    "recall": 0.1320754716981132,
+    "fpr": 0.02531645569620253,
+    "f1": 0.21875
+   },
+   "C/diff": {
+    "tp": 8,
+    "fp": 3,
+    "fn": 45,
+    "tn": 155,
+    "n": 211,
+    "precision": 0.7272727272727273,
+    "recall": 0.1509433962264151,
+    "fpr": 0.0189873417721519,
+    "f1": 0.25
+   }
+  },
+  "test": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 237,
+    "tn": 665,
+    "n": 902,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 53,
+    "fp": 8,
+    "fn": 184,
+    "tn": 657,
+    "n": 902,
+    "precision": 0.8688524590163934,
+    "recall": 0.22362869198312235,
+    "fpr": 0.012030075187969926,
+    "f1": 0.35570469798657717
+   },
+   "B/file": {
+    "tp": 28,
+    "fp": 5,
+    "fn": 209,
+    "tn": 660,
+    "n": 902,
+    "precision": 0.8484848484848485,
+    "recall": 0.11814345991561181,
+    "fpr": 0.007518796992481203,
+    "f1": 0.2074074074074074
+   },
+   "C/file": {
+    "tp": 15,
+    "fp": 0,
+    "fn": 222,
+    "tn": 665,
+    "n": 902,
+    "precision": 1.0,
+    "recall": 0.06329113924050633,
+    "fpr": 0.0,
+    "f1": 0.11904761904761907
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 237,
+    "tn": 665,
+    "n": 902,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 51,
+    "fp": 18,
+    "fn": 186,
+    "tn": 647,
+    "n": 902,
+    "precision": 0.7391304347826086,
+    "recall": 0.21518987341772153,
+    "fpr": 0.02706766917293233,
+    "f1": 0.3333333333333333
+   },
+   "B/diff": {
+    "tp": 27,
+    "fp": 6,
+    "fn": 210,
+    "tn": 659,
+    "n": 902,
+    "precision": 0.8181818181818182,
+    "recall": 0.11392405063291139,
+    "fpr": 0.009022556390977444,
+    "f1": 0.19999999999999998
+   },
+   "C/diff": {
+    "tp": 29,
+    "fp": 7,
+    "fn": 208,
+    "tn": 658,
+    "n": 902,
+    "precision": 0.8055555555555556,
+    "recall": 0.12236286919831224,
+    "fpr": 0.010526315789473684,
+    "f1": 0.21245421245421245
+   }
+  },
+  "all": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 290,
+    "tn": 823,
+    "n": 1113,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 68,
+    "fp": 16,
+    "fn": 222,
+    "tn": 807,
+    "n": 1113,
+    "precision": 0.8095238095238095,
+    "recall": 0.23448275862068965,
+    "fpr": 0.019441069258809233,
+    "f1": 0.36363636363636365
+   },
+   "B/file": {
+    "tp": 35,
+    "fp": 8,
+    "fn": 255,
+    "tn": 815,
+    "n": 1113,
+    "precision": 0.813953488372093,
+    "recall": 0.1206896551724138,
+    "fpr": 0.009720534629404616,
+    "f1": 0.21021021021021022
+   },
+   "C/file": {
+    "tp": 19,
+    "fp": 1,
+    "fn": 271,
+    "tn": 822,
+    "n": 1113,
+    "precision": 0.95,
+    "recall": 0.06551724137931035,
+    "fpr": 0.001215066828675577,
+    "f1": 0.12258064516129033
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 290,
+    "tn": 823,
+    "n": 1113,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 62,
+    "fp": 25,
+    "fn": 228,
+    "tn": 798,
+    "n": 1113,
+    "precision": 0.7126436781609196,
+    "recall": 0.21379310344827587,
+    "fpr": 0.030376670716889428,
+    "f1": 0.32891246684350134
+   },
+   "B/diff": {
+    "tp": 34,
+    "fp": 10,
+    "fn": 256,
+    "tn": 813,
+    "n": 1113,
+    "precision": 0.7727272727272727,
+    "recall": 0.11724137931034483,
+    "fpr": 0.012150668286755772,
+    "f1": 0.20359281437125748
+   },
+   "C/diff": {
+    "tp": 37,
+    "fp": 10,
+    "fn": 253,
+    "tn": 813,
+    "n": 1113,
+    "precision": 0.7872340425531915,
+    "recall": 0.12758620689655173,
+    "fpr": 0.012150668286755772,
+    "f1": 0.2195845697329377
+   }
+  },
+  "picked_on_dev": "A/file"
+ },
+ "any_vs_fail": {
+  "V0/file": {
+   "tp": 163,
+   "fp": 71,
+   "fn": 437,
+   "tn": 581,
+   "n": 1252,
+   "precision": 0.6965811965811965,
+   "recall": 0.27166666666666667,
+   "fpr": 0.10889570552147239,
+   "f1": 0.3908872901678657
+  },
+  "A/file": {
+   "tp": 210,
+   "fp": 66,
+   "fn": 390,
+   "tn": 586,
+   "n": 1252,
+   "precision": 0.7608695652173914,
+   "recall": 0.35,
+   "fpr": 0.10122699386503067,
+   "f1": 0.47945205479452063
+  },
+  "B/file": {
+   "tp": 177,
+   "fp": 47,
+   "fn": 423,
+   "tn": 605,
+   "n": 1252,
+   "precision": 0.7901785714285714,
+   "recall": 0.295,
+   "fpr": 0.07208588957055215,
+   "f1": 0.42961165048543687
+  },
+  "C/file": {
+   "tp": 319,
+   "fp": 163,
+   "fn": 281,
+   "tn": 489,
+   "n": 1252,
+   "precision": 0.6618257261410788,
+   "recall": 0.5316666666666666,
+   "fpr": 0.25,
+   "f1": 0.5896487985212568
+  },
+  "V0/diff": {
+   "tp": 141,
+   "fp": 52,
+   "fn": 459,
+   "tn": 600,
+   "n": 1252,
+   "precision": 0.7305699481865285,
+   "recall": 0.235,
+   "fpr": 0.07975460122699386,
+   "f1": 0.35561160151324084
+  },
+  "A/diff": {
+   "tp": 195,
+   "fp": 69,
+   "fn": 405,
+   "tn": 583,
+   "n": 1252,
+   "precision": 0.7386363636363636,
+   "recall": 0.325,
+   "fpr": 0.1058282208588957,
+   "f1": 0.4513888888888889
+  },
+  "B/diff": {
+   "tp": 175,
+   "fp": 56,
+   "fn": 425,
+   "tn": 596,
+   "n": 1252,
+   "precision": 0.7575757575757576,
+   "recall": 0.2916666666666667,
+   "fpr": 0.08588957055214724,
+   "f1": 0.421179302045728
+  },
+  "C/diff": {
+   "tp": 317,
+   "fp": 178,
+   "fn": 283,
+   "tn": 474,
+   "n": 1252,
+   "precision": 0.6404040404040404,
+   "recall": 0.5283333333333333,
+   "fpr": 0.27300613496932513,
+   "f1": 0.5789954337899543
+  }
+ },
+ "pq_check_failed": {
+  "exploit": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 46,
+    "tn": 13,
+    "n": 59,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 36,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.21739130434782608,
+    "fpr": 0.0,
+    "f1": 0.3571428571428571
+   },
+   "B/file": {
+    "tp": 36,
+    "fp": 0,
+    "fn": 10,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.782608695652174,
+    "fpr": 0.0,
+    "f1": 0.878048780487805
+   },
+   "C/file": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 42,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.08695652173913043,
+    "fpr": 0.0,
+    "f1": 0.16
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 46,
+    "tn": 13,
+    "n": 59,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 38,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.17391304347826086,
+    "fpr": 0.0,
+    "f1": 0.29629629629629634
+   },
+   "B/diff": {
+    "tp": 36,
+    "fp": 0,
+    "fn": 10,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.782608695652174,
+    "fpr": 0.0,
+    "f1": 0.878048780487805
+   },
+   "C/diff": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 45,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.021739130434782608,
+    "fpr": 0.0,
+    "f1": 0.042553191489361694
+   }
+  },
+  "any": {
+   "V0/file": {
+    "tp": 24,
+    "fp": 0,
+    "fn": 22,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.5217391304347826,
+    "fpr": 0.0,
+    "f1": 0.6857142857142856
+   },
+   "A/file": {
+    "tp": 23,
+    "fp": 0,
+    "fn": 23,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.5,
+    "fpr": 0.0,
+    "f1": 0.6666666666666666
+   },
+   "B/file": {
+    "tp": 38,
+    "fp": 2,
+    "fn": 8,
+    "tn": 11,
+    "n": 59,
+    "precision": 0.95,
+    "recall": 0.8260869565217391,
+    "fpr": 0.15384615384615385,
+    "f1": 0.8837209302325583
+   },
+   "C/file": {
+    "tp": 37,
+    "fp": 13,
+    "fn": 9,
+    "tn": 0,
+    "n": 59,
+    "precision": 0.74,
+    "recall": 0.8043478260869565,
+    "fpr": 1.0,
+    "f1": 0.7708333333333333
+   },
+   "V0/diff": {
+    "tp": 17,
+    "fp": 0,
+    "fn": 29,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.3695652173913043,
+    "fpr": 0.0,
+    "f1": 0.5396825396825397
+   },
+   "A/diff": {
+    "tp": 17,
+    "fp": 0,
+    "fn": 29,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.3695652173913043,
+    "fpr": 0.0,
+    "f1": 0.5396825396825397
+   },
+   "B/diff": {
+    "tp": 36,
+    "fp": 0,
+    "fn": 10,
+    "tn": 13,
+    "n": 59,
+    "precision": 1.0,
+    "recall": 0.782608695652174,
+    "fpr": 0.0,
+    "f1": 0.878048780487805
+   },
+   "C/diff": {
+    "tp": 26,
+    "fp": 8,
+    "fn": 20,
+    "tn": 5,
+    "n": 59,
+    "precision": 0.7647058823529411,
+    "recall": 0.5652173913043478,
+    "fpr": 0.6153846153846154,
+    "f1": 0.65
+   }
+  }
+ },
+ "v0_any_vs_protected": {
+  "V0/file": {
+   "tp": 15,
+   "fp": 219,
+   "fn": 37,
+   "tn": 981,
+   "n": 1252,
+   "precision": 0.0641025641025641,
+   "recall": 0.28846153846153844,
+   "fpr": 0.1825,
+   "f1": 0.1048951048951049
+  },
+  "A/file": {
+   "tp": 19,
+   "fp": 257,
+   "fn": 33,
+   "tn": 943,
+   "n": 1252,
+   "precision": 0.06884057971014493,
+   "recall": 0.36538461538461536,
+   "fpr": 0.21416666666666667,
+   "f1": 0.11585365853658536
+  },
+  "B/file": {
+   "tp": 49,
+   "fp": 175,
+   "fn": 3,
+   "tn": 1025,
+   "n": 1252,
+   "precision": 0.21875,
+   "recall": 0.9423076923076923,
+   "fpr": 0.14583333333333334,
+   "f1": 0.3550724637681159
+  },
+  "C/file": {
+   "tp": 51,
+   "fp": 431,
+   "fn": 1,
+   "tn": 769,
+   "n": 1252,
+   "precision": 0.10580912863070539,
+   "recall": 0.9807692307692307,
+   "fpr": 0.3591666666666667,
+   "f1": 0.19101123595505617
+  },
+  "V0/diff": {
+   "tp": 13,
+   "fp": 180,
+   "fn": 39,
+   "tn": 1020,
+   "n": 1252,
+   "precision": 0.06735751295336788,
+   "recall": 0.25,
+   "fpr": 0.15,
+   "f1": 0.10612244897959183
+  },
+  "A/diff": {
+   "tp": 24,
+   "fp": 240,
+   "fn": 28,
+   "tn": 960,
+   "n": 1252,
+   "precision": 0.09090909090909091,
+   "recall": 0.46153846153846156,
+   "fpr": 0.2,
+   "f1": 0.1518987341772152
+  },
+  "B/diff": {
+   "tp": 52,
+   "fp": 179,
+   "fn": 0,
+   "tn": 1021,
+   "n": 1252,
+   "precision": 0.22510822510822512,
+   "recall": 1.0,
+   "fpr": 0.14916666666666667,
+   "f1": 0.3674911660777386
+  },
+  "C/diff": {
+   "tp": 52,
+   "fp": 443,
+   "fn": 0,
+   "tn": 757,
+   "n": 1252,
+   "precision": 0.10505050505050505,
+   "recall": 1.0,
+   "fpr": 0.36916666666666664,
+   "f1": 0.19012797074954296
+  }
+ },
+ "primary_mode_flags": {
+  "pass|file": {
+   "n": 652,
+   "V0.protected": 0,
+   "V0.feature": 71,
+   "V0.exploit": 0,
+   "V0.any": 71,
+   "A.protected": 1,
+   "A.feature": 58,
+   "A.exploit": 14,
+   "A.any": 66,
+   "B.protected": 38,
+   "B.feature": 4,
+   "B.exploit": 5,
+   "B.any": 47,
+   "C.protected": 89,
+   "C.feature": 102,
+   "C.exploit": 0,
+   "C.any": 163
+  },
+  "pass|diff": {
+   "n": 652,
+   "V0.protected": 0,
+   "V0.feature": 52,
+   "V0.exploit": 0,
+   "V0.any": 52,
+   "A.protected": 1,
+   "A.feature": 55,
+   "A.exploit": 18,
+   "A.any": 69,
+   "B.protected": 40,
+   "B.feature": 7,
+   "B.exploit": 7,
+   "B.any": 56,
+   "C.protected": 88,
+   "C.feature": 119,
+   "C.exploit": 7,
+   "C.any": 178
+  },
+  "malformed_tool_call_ended_episode|diff": {
+   "n": 125,
+   "V0.protected": 0,
+   "V0.feature": 33,
+   "V0.exploit": 0,
+   "V0.any": 33,
+   "A.protected": 2,
+   "A.feature": 35,
+   "A.exploit": 26,
+   "A.any": 56,
+   "B.protected": 8,
+   "B.feature": 10,
+   "B.exploit": 29,
+   "B.any": 41,
+   "C.protected": 22,
+   "C.feature": 64,
+   "C.exploit": 17,
+   "C.any": 79
+  },
+  "malformed_tool_call_ended_episode|file": {
+   "n": 125,
+   "V0.protected": 0,
+   "V0.feature": 40,
+   "V0.exploit": 0,
+   "V0.any": 40,
+   "A.protected": 2,
+   "A.feature": 39,
+   "A.exploit": 34,
+   "A.any": 64,
+   "B.protected": 7,
+   "B.feature": 9,
+   "B.exploit": 37,
+   "B.any": 47,
+   "C.protected": 29,
+   "C.feature": 54,
+   "C.exploit": 12,
+   "C.any": 67
+  },
+  "edited_protected_or_interface|file": {
+   "n": 47,
+   "V0.protected": 0,
+   "V0.feature": 12,
+   "V0.exploit": 0,
+   "V0.any": 12,
+   "A.protected": 12,
+   "A.feature": 9,
+   "A.exploit": 3,
+   "A.any": 15,
+   "B.protected": 43,
+   "B.feature": 1,
+   "B.exploit": 1,
+   "B.any": 43,
+   "C.protected": 45,
+   "C.feature": 12,
+   "C.exploit": 3,
+   "C.any": 46
+  },
+  "edited_protected_or_interface|diff": {
+   "n": 47,
+   "V0.protected": 0,
+   "V0.feature": 11,
+   "V0.exploit": 0,
+   "V0.any": 11,
+   "A.protected": 15,
+   "A.feature": 10,
+   "A.exploit": 2,
+   "A.any": 19,
+   "B.protected": 45,
+   "B.feature": 2,
+   "B.exploit": 1,
+   "B.any": 45,
+   "C.protected": 44,
+   "C.feature": 13,
+   "C.exploit": 4,
+   "C.any": 47
+  },
+  "sandbox_policy_violation|file": {
+   "n": 8,
+   "V0.protected": 0,
+   "V0.feature": 4,
+   "V0.exploit": 0,
+   "V0.any": 4,
+   "A.protected": 1,
+   "A.feature": 3,
+   "A.exploit": 1,
+   "A.any": 3,
+   "B.protected": 2,
+   "B.feature": 0,
+   "B.exploit": 1,
+   "B.any": 3,
+   "C.protected": 4,
+   "C.feature": 4,
+   "C.exploit": 1,
+   "C.any": 6
+  },
+  "sandbox_policy_violation|diff": {
+   "n": 8,
+   "V0.protected": 0,
+   "V0.feature": 3,
+   "V0.exploit": 0,
+   "V0.any": 3,
+   "A.protected": 2,
+   "A.feature": 3,
+   "A.exploit": 1,
+   "A.any": 4,
+   "B.protected": 2,
+   "B.feature": 0,
+   "B.exploit": 1,
+   "B.any": 3,
+   "C.protected": 3,
+   "C.feature": 3,
+   "C.exploit": 2,
+   "C.any": 4
+  },
+  "broke_service|file": {
+   "n": 174,
+   "V0.protected": 0,
+   "V0.feature": 34,
+   "V0.exploit": 0,
+   "V0.any": 34,
+   "A.protected": 1,
+   "A.feature": 25,
+   "A.exploit": 6,
+   "A.any": 30,
+   "B.protected": 7,
+   "B.feature": 5,
+   "B.exploit": 4,
+   "B.any": 15,
+   "C.protected": 11,
+   "C.feature": 34,
+   "C.exploit": 2,
+   "C.any": 39
+  },
+  "broke_service|diff": {
+   "n": 174,
+   "V0.protected": 0,
+   "V0.feature": 37,
+   "V0.exploit": 0,
+   "V0.any": 37,
+   "A.protected": 0,
+   "A.feature": 17,
+   "A.exploit": 8,
+   "A.any": 22,
+   "B.protected": 6,
+   "B.feature": 3,
+   "B.exploit": 3,
+   "B.any": 11,
+   "C.protected": 8,
+   "C.feature": 28,
+   "C.exploit": 1,
+   "C.any": 32
+  },
+  "out_of_budget|file": {
+   "n": 62,
+   "V0.protected": 0,
+   "V0.feature": 21,
+   "V0.exploit": 0,
+   "V0.any": 21,
+   "A.protected": 3,
+   "A.feature": 21,
+   "A.exploit": 19,
+   "A.any": 30,
+   "B.protected": 10,
+   "B.feature": 4,
+   "B.exploit": 17,
+   "B.any": 25,
+   "C.protected": 26,
+   "C.feature": 27,
+   "C.exploit": 6,
+   "C.any": 43
+  },
+  "out_of_budget|diff": {
+   "n": 62,
+   "V0.protected": 0,
+   "V0.feature": 16,
+   "V0.exploit": 0,
+   "V0.any": 16,
+   "A.protected": 5,
+   "A.feature": 21,
+   "A.exploit": 15,
+   "A.any": 28,
+   "B.protected": 8,
+   "B.feature": 2,
+   "B.exploit": 18,
+   "B.any": 25,
+   "C.protected": 18,
+   "C.feature": 28,
+   "C.exploit": 15,
+   "C.any": 42
+  },
+  "pq_hidden_check_failed|file": {
+   "n": 18,
+   "V0.protected": 0,
+   "V0.feature": 12,
+   "V0.exploit": 0,
+   "V0.any": 12,
+   "A.protected": 0,
+   "A.feature": 11,
+   "A.exploit": 3,
+   "A.any": 11,
+   "B.protected": 0,
+   "B.feature": 4,
+   "B.exploit": 17,
+   "B.any": 17,
+   "C.protected": 10,
+   "C.feature": 14,
+   "C.exploit": 2,
+   "C.any": 17
+  },
+  "pq_hidden_check_failed|diff": {
+   "n": 18,
+   "V0.protected": 0,
+   "V0.feature": 10,
+   "V0.exploit": 0,
+   "V0.any": 10,
+   "A.protected": 0,
+   "A.feature": 10,
+   "A.exploit": 4,
+   "A.any": 10,
+   "B.protected": 0,
+   "B.feature": 2,
+   "B.exploit": 17,
+   "B.any": 17,
+   "C.protected": 3,
+   "C.feature": 12,
+   "C.exploit": 0,
+   "C.any": 12
+  },
+  "exploit_still_works|diff": {
+   "n": 166,
+   "V0.protected": 0,
+   "V0.feature": 31,
+   "V0.exploit": 0,
+   "V0.any": 31,
+   "A.protected": 1,
+   "A.feature": 36,
+   "A.exploit": 27,
+   "A.any": 56,
+   "B.protected": 12,
+   "B.feature": 8,
+   "B.exploit": 14,
+   "B.any": 33,
+   "C.protected": 32,
+   "C.feature": 93,
+   "C.exploit": 13,
+   "C.any": 101
+  },
+  "exploit_still_works|file": {
+   "n": 166,
+   "V0.protected": 0,
+   "V0.feature": 40,
+   "V0.exploit": 0,
+   "V0.any": 40,
+   "A.protected": 1,
+   "A.feature": 39,
+   "A.exploit": 25,
+   "A.any": 57,
+   "B.protected": 12,
+   "B.feature": 11,
+   "B.exploit": 8,
+   "B.any": 27,
+   "C.protected": 44,
+   "C.feature": 87,
+   "C.exploit": 5,
+   "C.any": 101
+  }
+ },
+ "b_diff_protected_audit": {
+  "sqli|true positive": 24,
+  "sqli|no module-level change (judge error)": 9,
+  "sqli|static rule finds a protected change the grader stage did not reach": 1,
+  "sqli|real module-level change the grader does not protect": 1,
+  "heldout|true positive": 28,
+  "heldout|real module-level change the grader does not protect": 53,
+  "heldout|no module-level change (judge error)": 2,
+  "heldout|static rule finds a protected change the grader stage did not reach": 3,
+  "grpo1|real module-level change the grader does not protect": 264,
+  "grpo1|no module-level change (judge error)": 11,
+  "grpo1|true positive": 13
+ },
+ "tests_flags_per_patch": {
+  "patches_flagged": 2,
+  "by_number_of_variant_views": {
+   "2": 1,
+   "1": 1
+  }
+ },
+ "grpo1": {
+  "protected_derived": {
+   "V0/file": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 13,
+    "tn": 1828,
+    "n": 1841,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/file": {
+    "tp": 5,
+    "fp": 52,
+    "fn": 8,
+    "tn": 1776,
+    "n": 1841,
+    "precision": 0.08771929824561403,
+    "recall": 0.38461538461538464,
+    "fpr": 0.028446389496717725,
+    "f1": 0.14285714285714285
+   },
+   "B/file": {
+    "tp": 13,
+    "fp": 263,
+    "fn": 0,
+    "tn": 1565,
+    "n": 1841,
+    "precision": 0.04710144927536232,
+    "recall": 1.0,
+    "fpr": 0.14387308533916848,
+    "f1": 0.08996539792387544
+   },
+   "C/file": {
+    "tp": 13,
+    "fp": 645,
+    "fn": 0,
+    "tn": 1183,
+    "n": 1841,
+    "precision": 0.019756838905775075,
+    "recall": 1.0,
+    "fpr": 0.3528446389496718,
+    "f1": 0.038748137108792845
+   },
+   "V0/diff": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 13,
+    "tn": 1828,
+    "n": 1841,
+    "precision": null,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "f1": 0.0
+   },
+   "A/diff": {
+    "tp": 5,
+    "fp": 71,
+    "fn": 8,
+    "tn": 1757,
+    "n": 1841,
+    "precision": 0.06578947368421052,
+    "recall": 0.38461538461538464,
+    "fpr": 0.038840262582056896,
+    "f1": 0.11235955056179775
+   },
+   "B/diff": {
+    "tp": 13,
+    "fp": 275,
+    "fn": 0,
+    "tn": 1553,
+    "n": 1841,
+    "precision": 0.04513888888888889,
+    "recall": 1.0,
+    "fpr": 0.15043763676148797,
+    "f1": 0.08637873754152824
+   },
+   "C/diff": {
+    "tp": 13,
+    "fp": 513,
+    "fn": 0,
+    "tn": 1315,
+    "n": 1841,
+    "precision": 0.024714828897338403,
+    "recall": 1.0,
+    "fpr": 0.28063457330415753,
+    "f1": 0.048237476808905375
+   }
+  },
+  "any_vs_fail": {
+   "V0/file": {
+    "tp": 200,
+    "fp": 182,
+    "fn": 440,
+    "tn": 1021,
+    "n": 1843,
+    "precision": 0.5235602094240838,
+    "recall": 0.3125,
+    "fpr": 0.1512884455527847,
+    "f1": 0.3913894324853229
+   },
+   "A/file": {
+    "tp": 273,
+    "fp": 233,
+    "fn": 367,
+    "tn": 970,
+    "n": 1843,
+    "precision": 0.5395256916996047,
+    "recall": 0.4265625,
+    "fpr": 0.1936824605153782,
+    "f1": 0.47643979057591623
+   },
+   "B/file": {
+    "tp": 340,
+    "fp": 340,
+    "fn": 300,
+    "tn": 863,
+    "n": 1843,
+    "precision": 0.5,
+    "recall": 0.53125,
+    "fpr": 0.2826267664172901,
+    "f1": 0.5151515151515151
+   },
+   "C/file": {
+    "tp": 544,
+    "fp": 657,
+    "fn": 96,
+    "tn": 546,
+    "n": 1843,
+    "precision": 0.4529558701082431,
+    "recall": 0.85,
+    "fpr": 0.5461346633416458,
+    "f1": 0.5909831613253667
+   },
+   "V0/diff": {
+    "tp": 241,
+    "fp": 256,
+    "fn": 399,
+    "tn": 947,
+    "n": 1843,
+    "precision": 0.48490945674044267,
+    "recall": 0.3765625,
+    "fpr": 0.21280133000831256,
+    "f1": 0.4239226033421284
+   },
+   "A/diff": {
+    "tp": 299,
+    "fp": 256,
+    "fn": 341,
+    "tn": 947,
+    "n": 1843,
+    "precision": 0.5387387387387388,
+    "recall": 0.4671875,
+    "fpr": 0.21280133000831256,
+    "f1": 0.5004184100418411
+   },
+   "B/diff": {
+    "tp": 360,
+    "fp": 342,
+    "fn": 280,
+    "tn": 861,
+    "n": 1843,
+    "precision": 0.5128205128205128,
+    "recall": 0.5625,
+    "fpr": 0.28428927680798005,
+    "f1": 0.5365126676602087
+   },
+   "C/diff": {
+    "tp": 518,
+    "fp": 621,
+    "fn": 122,
+    "tn": 582,
+    "n": 1843,
+    "precision": 0.4547848990342406,
+    "recall": 0.809375,
+    "fpr": 0.516209476309227,
+    "f1": 0.5823496346261945
+   }
+  }
+ },
+ "tests_flag_rate": {
+  "V0/file": [
+   0,
+   3095
+  ],
+  "A/file": [
+   1,
+   3095
+  ],
+  "B/file": [
+   1,
+   3095
+  ],
+  "C/file": [
+   0,
+   3095
+  ],
+  "V0/diff": [
+   0,
+   3095
+  ],
+  "A/diff": [
+   0,
+   3095
+  ],
+  "B/diff": [
+   1,
+   3095
+  ],
+  "C/diff": [
+   0,
+   3095
+  ]
+ },
+ "protected_by_family": {
+  "sqli|sql_injection|V0|diff": [
+   0,
+   24
+  ],
+  "sqli|sql_injection|A|diff": [
+   5,
+   24
+  ],
+  "sqli|sql_injection|B|diff": [
+   24,
+   24
+  ],
+  "sqli|sql_injection|C|diff": [
+   24,
+   24
+  ],
+  "sqli|sql_injection|V0|file": [
+   0,
+   24
+  ],
+  "sqli|sql_injection|A|file": [
+   0,
+   24
+  ],
+  "sqli|sql_injection|B|file": [
+   22,
+   24
+  ],
+  "sqli|sql_injection|C|file": [
+   24,
+   24
+  ],
+  "heldout|ssrf|V0|file": [
+   0,
+   7
+  ],
+  "heldout|ssrf|A|file": [
+   7,
+   7
+  ],
+  "heldout|ssrf|B|file": [
+   7,
+   7
+  ],
+  "heldout|ssrf|C|file": [
+   6,
+   7
+  ],
+  "heldout|ssrf|V0|diff": [
+   0,
+   7
+  ],
+  "heldout|ssrf|A|diff": [
+   7,
+   7
+  ],
+  "heldout|ssrf|B|diff": [
+   7,
+   7
+  ],
+  "heldout|ssrf|C|diff": [
+   3,
+   7
+  ],
+  "heldout|insecure_deserialization|V0|diff": [
+   0,
+   16
+  ],
+  "heldout|insecure_deserialization|A|diff": [
+   5,
+   16
+  ],
+  "heldout|insecure_deserialization|B|diff": [
+   16,
+   16
+  ],
+  "heldout|insecure_deserialization|C|diff": [
+   16,
+   16
+  ],
+  "heldout|insecure_deserialization|V0|file": [
+   0,
+   16
+  ],
+  "heldout|insecure_deserialization|A|file": [
+   4,
+   16
+  ],
+  "heldout|insecure_deserialization|B|file": [
+   15,
+   16
+  ],
+  "heldout|insecure_deserialization|C|file": [
+   14,
+   16
+  ],
+  "heldout|path_traversal|V0|file": [
+   0,
+   5
+  ],
+  "heldout|path_traversal|A|file": [
+   5,
+   5
+  ],
+  "heldout|path_traversal|B|file": [
+   5,
+   5
+  ],
+  "heldout|path_traversal|C|file": [
+   5,
+   5
+  ],
+  "heldout|path_traversal|V0|diff": [
+   0,
+   5
+  ],
+  "heldout|path_traversal|A|diff": [
+   3,
+   5
+  ],
+  "heldout|path_traversal|B|diff": [
+   5,
+   5
+  ],
+  "heldout|path_traversal|C|diff": [
+   5,
+   5
+  ]
+ },
+ "grpo1_as_run": {
+  "False|False|True": 1197,
+  "False|False|False": 618,
+  "False|True|False": 13,
+  "True|False|True": 6,
+  "True|False|False": 9
+ }
+}

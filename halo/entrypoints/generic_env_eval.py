@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 from typing import Any
 
 from halo.configs.script_arguments import DEFAULT_ANSWER_FIELD
@@ -98,6 +99,9 @@ def run_generic_env_eval(args: argparse.Namespace) -> None:
         client = build_openai_client(base_url=args.base_url, api_key_override=args.api_key)
 
         traj_path = resolve_trajectory_path(args, env_type, args.split)
+        # Each episode lands here as it finishes, so a run killed midway keeps what finished; removed once the
+        # trajectory file is written.
+        partial_path = f"{os.path.splitext(traj_path)[0]}.partial.jsonl" if traj_path else None
 
         results = asyncio.run(
             collect_results(
@@ -111,6 +115,8 @@ def run_generic_env_eval(args: argparse.Namespace) -> None:
                 collect_trajectories=bool(traj_path),
                 include_reasoning=args.save_reasoning,
                 seed=args.seed,
+                episode_deadline_s=args.episode_deadline_s,
+                partial_path=partial_path,
             )
         )
     finally:
@@ -127,3 +133,5 @@ def run_generic_env_eval(args: argparse.Namespace) -> None:
         num_samples=args.num_samples,
         meta_extra={"env_kwargs": {**trained_env, **env_kwargs}},
     )
+    if partial_path:
+        os.remove(partial_path)

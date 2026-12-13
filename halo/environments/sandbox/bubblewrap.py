@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import platform
+import random
 import shutil
 import signal
 import socket
@@ -69,6 +70,9 @@ _PROC_MOUNT_REFUSED = "Can't mount proc"
 _BIND_SOURCE_UNREACHABLE = "Can't find source path"
 _SECCOMP_REFUSED = "seccomp"
 
+# The complete setup diagnostic retried on gVisor; no other bwrap failure is transient here.
+_BWRAP_LOOPBACK_ERROR = "bwrap: loopback: Failed RTM_NEWADDR: No such file or directory"
+_START_FD_PLACEHOLDER = "$HALO_BWRAP_START_FD"
 # The kernel grants a user namespace a fresh proc only beside one already fully visible, and a container's /proc is
 # not (Docker masks parts of it, the NVIDIA runtime more). A clean one elsewhere is, and leaves those masks in place.
 _CLEAN_PROC_MOUNT = "mkdir -p /run/fullproc && mount -t proc proc /run/fullproc"
@@ -236,6 +240,7 @@ class _JailReaper:
 
 
 _jail_reaper = _JailReaper()
+_setup_retry_lock = threading.Lock()
 
 
 def _signal_status(returncode: int | None) -> int | None:
@@ -338,11 +343,31 @@ class _BatchJail:
             os.utime(path, ns=(self._made_ns, self._made_ns))
 
     def _launch(self) -> None:
+        # No run request is sent until the trusted init reports ready, so all attempts here precede code.
+        for attempt in range(5):
+            with contextlib.ExitStack() as resources:
+                try:
+                    self._launch_once(resources)
+                except (SandboxInfraError, OSError):
+                    diagnostic = captured_text(self._diagnostics)
+                    if _BWRAP_LOOPBACK_ERROR not in diagnostic.splitlines():
+                        raise
+                    if attempt == 4:
+                        raise SandboxInfraError(
+                            f"bubblewrap setup failed after 5 attempts: {diagnostic.strip()}"
+                        ) from None
+                else:
+                    self._resources.enter_context(resources.pop_all())
+                    return
+            self._proc = None
+            self._sandbox._record_setup_retry(attempt)
+
+    def _launch_once(self, resources: contextlib.ExitStack) -> None:
         """Start the jail inside its first run's slot, as a run's launch is; the reaper's window spans its life."""
-        self._resources.enter_context(_jail_reaper.held())
-        self._diagnostics = self._resources.enter_context(tempfile.TemporaryFile())  # noqa: SIM115 — closed with the jail
+        resources.enter_context(_jail_reaper.held())
+        self._diagnostics = resources.enter_context(tempfile.TemporaryFile())  # noqa: SIM115 — closed with the jail
         self._channel, jail_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        self._resources.callback(self._channel.close)
+        resources.callback(self._channel.close)
         with jail_end, self._sandbox._filter_fd() as filter_fd:
             self._proc = subprocess.Popen(
                 _with_filter_fd(self._sandbox._batch_jail_command(self._dirs), filter_fd),
@@ -354,7 +379,7 @@ class _BatchJail:
                 start_new_session=True,
                 pass_fds=(filter_fd,),
             )
-        self._resources.callback(self._sandbox._end_group, self._proc)
+        resources.callback(self._sandbox._end_group, self._proc)
         self._channel.send(json.dumps(self._config).encode())
         if self._answer(LAUNCH_TIMEOUT_SECONDS) != {"ready": True}:
             raise SandboxInfraError("the batch jail's init did not report ready")
@@ -372,8 +397,8 @@ class _BatchJail:
 class BubblewrapSession(LocalSession):
     """A local session whose :meth:`run_batch` runs every stdin in one jail (:class:`_BatchJail`). A run the jail could
     not clean up after ends it, and the next run opens another. Once the host loses a jail, the session's remaining
-    tests, the lost one's first, run each in a jail of its own, as the base :meth:`~LocalSession.run_batch` runs
-    them."""
+    tests run each in a jail of its own, as the base :meth:`~LocalSession.run_batch` runs them. The lost run is an
+    infra error: replaying it could execute its program twice."""
 
     def __init__(self, workspace: Workspace, executor: "BubblewrapSandbox"):
         super().__init__(workspace, executor)
@@ -421,7 +446,7 @@ class BubblewrapSession(LocalSession):
                 exc,
             )
             self._batch_lost = True
-            clean, result = False, None
+            clean, result = False, host_fault_result("backend", exc)
         if not clean and jail is not None:
             jail.close()
             jail = None
@@ -446,6 +471,7 @@ class BubblewrapSandbox(LocalSubprocessSandbox):
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
+        self.setup_retries = 0
         if bwrap_path:
             # An explicit path must point at a real executable; a typo would otherwise be accepted.
             resolved = bwrap_path if (os.path.isfile(bwrap_path) and os.access(bwrap_path, os.X_OK)) else None
@@ -571,17 +597,36 @@ class BubblewrapSandbox(LocalSubprocessSandbox):
     ) -> tuple[str, str, int | None, bool]:
         """Runs inside the subreaper window :meth:`_reap_adopted` needs, handing the jail its seccomp filter. The init
         cannot die of its program's signal, so ``bwrap`` reports one as an exit status (:func:`_signal_status`)."""
-        with _jail_reaper.held(), self._filter_fd() as filter_fd:
-            stdout, stderr, returncode, timed_out = super()._run_in_new_session(
-                _with_filter_fd(argv, filter_fd),
-                stdin=stdin,
-                timeout=timeout,
-                cwd=cwd,
-                env=env,
-                started=started,
-                inherited=(*inherited, filter_fd),
-            )
-        return stdout, stderr, _signal_status(returncode), timed_out
+        for attempt in range(5):
+            # Separate from the run clock's marker: this also marks compilers without excluding their launch time.
+            # The shell writes before exec and closes the fd; candidate stderr can never erase that evidence.
+            with _jail_reaper.held(), self._filter_fd() as filter_fd, contextlib.ExitStack() as resources:
+                marker = os.pipe()
+                for fd in marker:
+                    resources.callback(os.close, fd)
+                marked = [token.replace(_START_FD_PLACEHOLDER, str(marker[1])) for token in argv]
+                stdout, stderr, returncode, timed_out = super()._run_in_new_session(
+                    _with_filter_fd(marked, filter_fd),
+                    stdin=stdin,
+                    timeout=timeout,
+                    cwd=cwd,
+                    env=env,
+                    started=started,
+                    inherited=(*inherited, filter_fd, marker[1]),
+                )
+                launched = readable_within((marker[0],), 0)
+            if launched or returncode == 0 or timed_out or _BWRAP_LOOPBACK_ERROR not in stderr.splitlines():
+                return stdout, stderr, _signal_status(returncode), timed_out
+            if attempt == 4:
+                raise SandboxInfraError(f"bubblewrap setup failed after 5 attempts: {stderr.strip()}")
+            self._record_setup_retry(attempt)
+
+    def _record_setup_retry(self, attempt: int) -> None:
+        with _setup_retry_lock:
+            self.setup_retries += 1
+            retries = self.setup_retries
+        logger.info("bubblewrap setup_retries=%d; retrying loopback setup (attempt %d/5)", retries, attempt + 2)
+        time.sleep(random.uniform(0.025, 0.075) * (attempt + 1))
 
     @contextlib.contextmanager
     def _filter_fd(self) -> Iterator[int]:
@@ -615,6 +660,10 @@ class BubblewrapSandbox(LocalSubprocessSandbox):
             _JAIL_WORKDIR,
             "--",
             "setsid",
+            "/bin/bash",
+            "-c",
+            f'printf . >&{_START_FD_PLACEHOLDER} && exec {_START_FD_PLACEHOLDER}>&- && exec "$@"',
+            "halo-bwrap-start",
             *argv,
         ]
 
@@ -678,7 +727,7 @@ class BubblewrapSandbox(LocalSubprocessSandbox):
             "--unshare-pid",
             "--unshare-ipc",
             "--unshare-uts",
-            "--unshare-cgroup",
+            "--unshare-cgroup-try",  # gVisor (Modal) has no cgroup namespace; every other namespace stays required
         ]
         if not self.allow_network:
             wrapper.append("--unshare-net")

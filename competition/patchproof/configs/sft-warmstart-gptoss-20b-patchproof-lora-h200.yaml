@@ -1,0 +1,86 @@
+# PatchProof SFT warm-start — gpt-oss-20b, ONE H200, standard attention LoRA (r=32) with live sinks.
+# Model: unsloth/gpt-oss-20b-BF16, the same checkpoint the GRPO run loads and the evaluator serves.
+#
+# Single GPU, eager attention (Hopper carries the live sinks), attention-only LoRA on q/k/v/o, no
+# `lora_modules_to_save` and no `merge_expert_lora_on_save`, so the saved adapter is the exact standard
+# shape `run_eval.py`'s validate_adapter and vLLM `--enable-lora` serve. This is the "same treatment" as
+# the GRPO h200 config, matching the working hf_jobs_rl_spike.py recipe's shape (attention LoRA, eager
+# attention with live sinks). Rank 32 stays within the evaluator's r<=64 cap.
+#
+# Launch (one H200, from the repo root):
+#   torchrun --nproc_per_node=1 scripts/training/sft.py \
+#     competition/patchproof/configs/sft-warmstart-gptoss-20b-patchproof-lora-h200.yaml
+#
+# Dataset: competition/patchproof/prepare_sft.py output — conversational rows (conversation_field: messages)
+# each carrying a `tools` column (tools_field: tools) with the environment's exact tool schemas, so the
+# system turn renders the same <tools> block the GRPO rollouts and the eval render. build_replay.py's
+# patchproof-sft/replay.jsonl adds replay rows, each with the tools its own source row declares.
+#
+# v2 data (kiro task 18): train_v2.jsonl = train.jsonl + train_pq.jsonl (PQ teacher episodes: 21 episodes, 111 rows,
+# built with a teacher-only ML-KEM hint that never reaches a row). replay_v2.jsonl = replay.jsonl with its 113
+# glaive_no_call rows tripled to 339, balancing tool-call against no-call rows. The v1 files are unchanged.
+
+# --- Model ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e   # measured base snapshot, main since 5 Oct 2026; pinned so reruns cannot drift
+attn_implementation: eager     # Hopper; eager carries the live sinks
+reset_sinks: false             # keep the pretrained sinks frozen to match vLLM
+moe_balancing: none            # router/experts frozen under attention LoRA; auto adds aux loss at 0.9 (gpt-oss.md)
+
+# --- Dataset ---
+dataset:
+- patchproof-sft/train_v2.jsonl
+- patchproof-sft/replay_v2.jsonl
+conversation_field: messages
+tools_field: tools
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+# Under harmony every assistant turn opens at <|start|>assistant: a call turn (its analysis included) trains through
+# <|call|>, the last answer with its analysis through <|return|>, and tool replies (<|start|>functions...) stay masked.
+# The final-channel marker would train only the last answer: no call turn opens at it (agent-docs/models/gpt-oss.md).
+assistant_message_template: <|start|>assistant
+# D1: each row is one assistant turn (earlier turns bare), so train only that turn.
+train_on_last_assistant_only: true
+dataset_num_proc: 32
+test_size: 0.05
+
+# --- LoRA (attention only: the standard evaluator-servable adapter) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+# --- Attention & kernels ---
+# Unpacked: Halo refuses packed gpt-oss rows on eager, SDPA and flex attention (the documents would attend across
+# each other), and on Hopper only eager or flex carry the live sinks (agent-docs/models/gpt-oss.md).
+packing: false
+max_length: 8192               # a row over max_length is dropped whole, never cut mid-turn
+
+# --- Training schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 2.0           # 2 epochs: ~770 steps on the v2 data; enough to warm-start the tool loop and keep entropy for GRPO
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true           # a MoE runs reentrant GC (matches the GRPO configs)
+
+# --- Optimizer & LR schedule ---
+learning_rate: 5.0e-05        # halved from the 1e-4 LoRA SFT start (agent-docs/optimization/peft.md): the pilot dropped loss before peak LR, and 5e-5 avoids post-warmup drift before GRPO
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Checkpointing & evaluation ---
+output_dir: checkpoints/patchproof-sft-oss-20b-lora-h200
+save_strategy: steps
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 8             # keep 8 checkpoints (save_steps 50) so ~350, ~500 and the final one survive to pick the GRPO start
+save_only_model: true
+logging_steps: 5
+report_to: ["wandb"]

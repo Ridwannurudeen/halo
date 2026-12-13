@@ -1,0 +1,18 @@
+{
+  "container": "gpu-server",
+  "env_names": [
+    "HF_HOME",
+    "MODAL_IDENTITY_TOKEN",
+    "MODAL_IDENTITY_TOKEN_FILE"
+  ],
+  "token_variables_set": [],
+  "get_token_is_none": true,
+  "hf_home": "/tmp/hf",
+  "hf_home_entries": null,
+  "hub_cache": "/tmp/hf/hub",
+  "hub_cache_entries": null,
+  "token_files": [],
+  "whoami": "failed: LocalTokenNotFoundError",
+  "anonymous_whoami_http": 401,
+  "tokenless": true
+}

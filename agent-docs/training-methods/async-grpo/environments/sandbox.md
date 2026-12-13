@@ -13,7 +13,7 @@
 | Backend | Isolation | Languages | Needs |
 |---|---|---|---|
 | `local` (default) | rlimits, throwaway working dir, stripped child env, own process group; no namespaces | python, bash, cpp, c | `pidfd_open` (Linux 5.3+, checked at construction); `gcc` / `g++` for C/C++ |
-| `bubblewrap` | `local` inside a `bwrap` jail: own user, mount, PID, IPC, UTS and cgroup namespaces and, without `allow_network`, network; read-only system, only the working dir writable, no capabilities, no keyring calls, jail root a subordinate uid | python, bash, cpp, c | What `local` needs, plus root, `bwrap`, util-linux `unshare`, `uidmap` and namespace rights ([Bubblewrap setup](#bubblewrap-setup)) |
+| `bubblewrap` | `local` inside a `bwrap` jail with its own user, mount, PID, IPC and UTS namespaces. It gets a cgroup namespace where supported and a network namespace when `allow_network` is off. The system is read-only, only the working directory is writable, keyring calls and capabilities are blocked, and jail root maps to a subordinate uid. | python, bash, cpp, c | What `local` needs, plus root, `bwrap`, util-linux `unshare`, `uidmap` and namespace rights ([Bubblewrap setup](#bubblewrap-setup)) |
 | `remote` | In the service, behind a SandboxFusion-compatible `/run_code` endpoint | Whatever it exposes | Network to it |
 | `modal` | In a [Modal Sandbox](https://modal.com/docs/guide/sandbox) (gVisor, network blocked) under `local`'s rlimits, each session as its own user | python, bash, cpp, c (default image) | The `modal` extra (`pip install 'halo[modal]'`) and Modal credentials ([Modal](#modal)) |
 | `baseten` | A Baseten Sandboxes microVM per session, created on first use and deleted on close, under `local`'s rlimits | python, bash, plus cpp and c when the image has `gcc` / `g++` | `BASETEN_API_KEY`, network to `api.baseten.co` ([Baseten Sandboxes](#baseten-sandboxes)) |
@@ -54,7 +54,8 @@ docker run --gpus all --init --cap-add SYS_ADMIN --security-opt seccomp=unconfin
 ```
 
 - Without the clean mount the jail fails with `Can't mount proc on /newroot/proc`; without `SYS_ADMIN`, with `loopback: Failed RTM_NEWADDR`.
-- The constructor probes once, so a blocked jail fails at construction.
+- The constructor probes the real launch paths, so a blocked jail fails at construction.
+- A launch retries only the complete line `bwrap: loopback: Failed RTM_NEWADDR: No such file or directory`, with a jittered 25-300 ms backoff and five attempts at most. A trusted pre-exec marker (or the batch init handshake before any run request) proves no program started. Exhaustion raises `SandboxInfraError`; the executor counts retries in `setup_retries` and logs that counter. Program output cannot trigger a retry after execution starts.
 - On several nodes, every container that hosts environment actors needs the same setup.
 
 ### Inside the jail
@@ -83,7 +84,7 @@ Before each run the host empties `/sandbox`, `/tmp` and `/dev/shm`, three host d
 
 - Running as another uid, the program cannot signal, `prlimit`, reprioritize or trace the init, nor open its descriptors or memory.
 - A run the init cannot clean up after (a process still alive 5 s after the kill, an object it cannot remove) ends the jail, and the next run opens another. A program itself still alive then, as one in uninterruptible sleep is, reads as a time limit.
-- The host can lose a batch jail: an init that dies, a program it cannot exec, a jail directory it cannot empty between runs, or an answer missing 35 s past the time limit. That test and the session's remaining ones then run each in a jail of its own, as the default `run_batch` runs them, so a failing batch path costs no verdict. A fault writing or building the source is the test's infra error, as on a one-shot run.
+- The host can lose a batch jail: an init that dies, a program it cannot exec, a jail directory it cannot empty between runs, or an answer missing 35 s past the time limit. That test is an infrastructure error and is never replayed, because it may already have executed. The session's remaining tests run each in a jail of its own, as the default `run_batch` runs them. A fault writing or building the source is the test's infra error, as on a one-shot run.
 - The init's parent-death signal, which `--die-with-parent` sets and each change of its effective uid clears, is set again after each, and the init exits if that fails. The host's closed socket also ends the init, at the latest after the run in progress.
 - Construction probes a batch jail and raises where it cannot run: the init needs bwrap's `--as-pid-1`, `--mqueue` and `--remount-ro`, and the kernel's System V IPC calls.
 
@@ -377,7 +378,7 @@ Rlimits bound each `local` / `bubblewrap` / `modal` / `baseten` run; `remote` en
 - **Stack.** A compiled program's stack is capped at the process's hard stack limit, which `--ulimit stack=67108864` holds at 64 MiB. An interpreter keeps the inherited stack.
 - **Math threads.** `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` and `MKL_NUM_THREADS` are `1` in the child env; a host-sized pool would pass the address-space limit and abort `import numpy`.
 - **CPU backstop.** The CPU limit is set soft and hard alike, so a program that reaches it before the wall-clock timeout (threads spinning in parallel) is killed with `SIGKILL` and reads as a runtime error, not as `timed_out`.
-- **Run clock.** The run step's wall clock starts when the program is exec'd: the limit shell and, on `bubblewrap`, the jail's namespace and mount setup are not charged to it. A launch that has not reached the program after `LAUNCH_TIMEOUT_SECONDS` (30 s) is an infra fault; one that dies before the program starts (a jail namespace failure) still reads as the program's runtime error. The compile step's clock includes its launch.
+- **Run clock.** The run step's wall clock starts when the program is exec'd: the limit shell and, on `bubblewrap`, the jail's namespace and mount setup are not charged to it. A launch that has not reached the program after `LAUNCH_TIMEOUT_SECONDS` (30 s) is an infra fault; the exact transient bubblewrap loopback setup error above is retried before execution and becomes an infrastructure fault on exhaustion. Other early exits still read as the program's runtime error. The compile step's clock includes its launch.
 - **Fork bombs.** `RLIMIT_NPROC` does not bind uid 0, so on `local` in a root container no rlimit bounds a fork bomb's process count; the run's end bounds only how long they live.
 - **Process group.** A run is judged on the leader's exit and output; its process group is killed when the leader exits. On `local` a child that `setsid()`s out escapes.
 

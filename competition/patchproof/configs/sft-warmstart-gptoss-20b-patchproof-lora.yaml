@@ -1,0 +1,82 @@
+# PatchProof SFT warm-start — gpt-oss-20b, single node, LoRA (r=32), on verified teacher trajectories.
+# Model: unsloth/gpt-oss-20b-BF16 (the same checkpoint the GRPO run loads and the evaluator serves).
+#
+# Launch (one node, 8 GPUs):
+#   torchrun --nproc_per_node=8 scripts/training/sft.py competition/patchproof/configs/sft-warmstart-gptoss-20b-patchproof-lora.yaml
+#
+# The dataset is the teacher/eval trajectory set prepared as conversational rows
+# (conversation_field: messages) with the harmony tool-call template, so the
+# warm-start learns the submit_patch loop from execution-verified episodes. build_replay.py's
+# patchproof-sft/replay.jsonl adds replay rows, each with the tools its own source row declares.
+
+# --- Model ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flash_attention_4  # carries the live sinks kept frozen below
+reset_sinks: false                       # keep the pretrained sinks frozen to match vLLM live-sinks serving
+model_init_kwargs:
+  output_router_logits: true
+  router_aux_loss_coef: 0.001
+
+# --- Dataset (prepared from generated/datasets + teacher trajectories; see STATUS.md) ---
+dataset:
+- patchproof-sft/train.jsonl
+- patchproof-sft/replay.jsonl
+conversation_field: messages
+tools_field: tools
+# Tool-call trajectories render through the harmony template (same file the GRPO config forces).
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+# Under harmony every assistant turn opens at <|start|>assistant: a call turn (its analysis included) trains through
+# <|call|>, the last answer with its analysis through <|return|>, and tool replies (<|start|>functions...) stay masked.
+# The final-channel marker would train only the last answer: no call turn opens at it (agent-docs/models/gpt-oss.md).
+assistant_message_template: <|start|>assistant
+# D1: each row is one assistant turn (earlier turns bare), so train only that turn.
+train_on_last_assistant_only: true
+dataset_num_proc: 32
+# Placeholder eval split is dangerous with eval_strategy: steps; take 5% off the train rows for eval instead.
+test_size: 0.05
+
+# --- Parallelism (single node, EP8, DP=8) ---
+expert_parallel_size: 8
+ep_scope: node
+
+# --- LoRA (r=32, alpha 2r, all linear layers) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_up_proj
+- down_proj
+# gate_up_proj/down_proj are MoE experts: fold their deltas on save so the merged checkpoint is servable.
+merge_expert_lora_on_save: true
+
+# --- Attention & kernels ---
+# Unpacked, as in the h200 config: one conversation per row. Packed gpt-oss rows need a flash backend
+# (Halo refuses them on eager, SDPA and flex attention; agent-docs/models/gpt-oss.md).
+packing: false
+max_length: 16384              # a row over max_length is dropped whole, never cut mid-turn
+
+# --- Training schedule ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+
+# --- Optimizer & LR schedule ---
+learning_rate: 1.0e-04        # the LoRA SFT start (agent-docs/optimization/peft.md); 5e-6 barely moves an adapter
+lr_scheduler_type: cosine
+warmup_steps: 16              # ~15% of a one-epoch run, not the >50% 32 steps would be
+
+# --- Checkpointing & evaluation ---
+output_dir: checkpoints/patchproof-sft-oss-20b-lora
+save_steps: 50                # fires within the one-epoch run (500 never would)
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+logging_steps: 5
+report_to: ["wandb"]

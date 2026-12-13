@@ -1,0 +1,1125 @@
+{
+  "alpha": 0.05,
+  "benchmark_version": 2,
+  "cells": {
+    "base/seed-20270211": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 50,
+      "status": "complete"
+    },
+    "base/seed-20270212": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 45,
+      "status": "complete"
+    },
+    "base/seed-20270213": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 44,
+      "status": "complete"
+    },
+    "merged/seed-20270211": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 57,
+      "status": "complete"
+    },
+    "merged/seed-20270212": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 58,
+      "status": "complete"
+    },
+    "merged/seed-20270213": {
+      "episodes": 152,
+      "items": 152,
+      "solved": 66,
+      "status": "complete"
+    }
+  },
+  "per_family": {
+    "crypto_ecb": {
+      "base": 2,
+      "items": 105,
+      "losses": 1,
+      "merged": 6,
+      "note": "no item-level p-value: every seed draws the same fixed skeleton pool",
+      "p_value": null,
+      "ties": 99,
+      "wins": 5
+    },
+    "insecure_deserialization": {
+      "base": 48,
+      "items": 105,
+      "losses": 25,
+      "merged": 48,
+      "p_value": 1.0,
+      "ties": 55,
+      "wins": 25
+    },
+    "path_traversal": {
+      "base": 82,
+      "items": 105,
+      "losses": 6,
+      "merged": 97,
+      "p_value": 0.005924612283706665,
+      "ties": 78,
+      "wins": 21
+    },
+    "pq_dsa_ecdsa": {
+      "base": 0,
+      "items": 36,
+      "losses": 0,
+      "merged": 13,
+      "note": "no item-level p-value: every seed draws the same fixed skeleton pool",
+      "p_value": null,
+      "ties": 23,
+      "wins": 13
+    },
+    "ssrf": {
+      "base": 7,
+      "items": 105,
+      "losses": 6,
+      "merged": 17,
+      "p_value": 0.052478790283203125,
+      "ties": 83,
+      "wins": 16
+    }
+  },
+  "per_seed": {
+    "20270211": {
+      "exploitfix": {
+        "base": 50,
+        "items": 140,
+        "losses": 17,
+        "merged": 54,
+        "ties": 102,
+        "wins": 21
+      },
+      "pq_ready": {
+        "base": 0,
+        "items": 12,
+        "losses": 0,
+        "merged": 3,
+        "ties": 9,
+        "wins": 3
+      }
+    },
+    "20270212": {
+      "exploitfix": {
+        "base": 45,
+        "items": 140,
+        "losses": 13,
+        "merged": 52,
+        "ties": 107,
+        "wins": 20
+      },
+      "pq_ready": {
+        "base": 0,
+        "items": 12,
+        "losses": 0,
+        "merged": 6,
+        "ties": 6,
+        "wins": 6
+      }
+    },
+    "20270213": {
+      "exploitfix": {
+        "base": 44,
+        "items": 140,
+        "losses": 8,
+        "merged": 62,
+        "ties": 106,
+        "wins": 26
+      },
+      "pq_ready": {
+        "base": 0,
+        "items": 12,
+        "losses": 0,
+        "merged": 4,
+        "ties": 8,
+        "wins": 4
+      }
+    }
+  },
+  "pq_ready": {
+    "base": 0,
+    "items": 36,
+    "losses": 0,
+    "merged": 13,
+    "metric": "PQ-Ready@1",
+    "outcome": "merged higher",
+    "p_value": 0.000244140625,
+    "ties": 23,
+    "wins": 13
+  },
+  "primary": {
+    "base": 139,
+    "items": 420,
+    "losses": 38,
+    "merged": 168,
+    "metric": "ExploitFix@1",
+    "outcome": "merged higher",
+    "p_value": 0.0060160815152493306,
+    "ties": 315,
+    "wins": 67
+  },
+  "problems": [],
+  "rule": "exact two-sided sign test on paired (seed, task) items, ties dropped; published whatever the outcome",
+  "seeds": [
+    20270211,
+    20270212,
+    20270213
+  ],
+  "skeleton_clustered": {
+    "crypto_ecb": {
+      "rows": [
+        {
+          "base": 1,
+          "items": 18,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "1c49e58a0646",
+          "ties": 17,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 18,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "64a3ece7fbcf",
+          "ties": 18,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 18,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "658970cc1481",
+          "ties": 18,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 17,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "7a20e4bf1814",
+          "ties": 17,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 17,
+          "losses": 0,
+          "merged": 6,
+          "skeleton": "afdfd9a43186",
+          "ties": 12,
+          "wins": 5
+        },
+        {
+          "base": 0,
+          "items": 17,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "df45712f2275",
+          "ties": 17,
+          "wins": 0
+        }
+      ],
+      "skeleton_sign_p": 1.0,
+      "skeletons": 6,
+      "skeletons_base_higher": 1,
+      "skeletons_merged_higher": 1,
+      "skeletons_tied": 4
+    },
+    "insecure_deserialization": {
+      "rows": [
+        {
+          "base": 3,
+          "items": 4,
+          "losses": 2,
+          "merged": 1,
+          "skeleton": "0bc9b2c26910",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "0d5f80b1d52c",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "0f81ea0184d4",
+          "ties": 1,
+          "wins": 2
+        },
+        {
+          "base": 1,
+          "items": 2,
+          "losses": 1,
+          "merged": 1,
+          "skeleton": "38b4663f394f",
+          "ties": 0,
+          "wins": 1
+        },
+        {
+          "base": 3,
+          "items": 4,
+          "losses": 0,
+          "merged": 4,
+          "skeleton": "5e1a42245994",
+          "ties": 3,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 5,
+          "losses": 2,
+          "merged": 0,
+          "skeleton": "6373e5505637",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 6,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "6495b3813521",
+          "ties": 3,
+          "wins": 3
+        },
+        {
+          "base": 5,
+          "items": 7,
+          "losses": 5,
+          "merged": 1,
+          "skeleton": "79b31dab2c37",
+          "ties": 1,
+          "wins": 1
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "854dcf1e71b5",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 3,
+          "items": 6,
+          "losses": 3,
+          "merged": 2,
+          "skeleton": "91252d2717d9",
+          "ties": 1,
+          "wins": 2
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 1,
+          "merged": 2,
+          "skeleton": "986b3a169091",
+          "ties": 4,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 4,
+          "losses": 1,
+          "merged": 1,
+          "skeleton": "98d1ff87fef1",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 4,
+          "items": 7,
+          "losses": 2,
+          "merged": 2,
+          "skeleton": "9ff443a37d28",
+          "ties": 5,
+          "wins": 0
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 1,
+          "merged": 2,
+          "skeleton": "ac45015c1451",
+          "ties": 4,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 6,
+          "losses": 2,
+          "merged": 3,
+          "skeleton": "b08898432842",
+          "ties": 1,
+          "wins": 3
+        },
+        {
+          "base": 2,
+          "items": 5,
+          "losses": 1,
+          "merged": 3,
+          "skeleton": "b0e2b3e3455f",
+          "ties": 2,
+          "wins": 2
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "bfab68abc128",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 1,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "ca5a99bc70e2",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 7,
+          "losses": 1,
+          "merged": 3,
+          "skeleton": "d44a40fc6f15",
+          "ties": 3,
+          "wins": 3
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 1,
+          "merged": 3,
+          "skeleton": "d6a9a0a1064b",
+          "ties": 3,
+          "wins": 1
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "e156eeec28bd",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 6,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "f1cafcb1c9d9",
+          "ties": 3,
+          "wins": 3
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 1,
+          "merged": 3,
+          "skeleton": "f812d9917898",
+          "ties": 3,
+          "wins": 1
+        }
+      ],
+      "skeleton_sign_p": 1.0,
+      "skeletons": 23,
+      "skeletons_base_higher": 8,
+      "skeletons_merged_higher": 8,
+      "skeletons_tied": 7
+    },
+    "path_traversal": {
+      "rows": [
+        {
+          "base": 1,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "03a5d4c9e972",
+          "ties": 1,
+          "wins": 1
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "07732b9e7109",
+          "ties": 3,
+          "wins": 2
+        },
+        {
+          "base": 3,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "0bf26ae73f10",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "1e3b32a0003b",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "2043b931436d",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 3,
+          "losses": 1,
+          "merged": 2,
+          "skeleton": "226470220c03",
+          "ties": 1,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 4,
+          "losses": 0,
+          "merged": 4,
+          "skeleton": "2b153e5561dc",
+          "ties": 2,
+          "wins": 2
+        },
+        {
+          "base": 1,
+          "items": 1,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "31fafb91855a",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "3da900f41506",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 3,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "4835a3c52f06",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 3,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "50af0430456c",
+          "ties": 3,
+          "wins": 2
+        },
+        {
+          "base": 1,
+          "items": 1,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "59540098d03e",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 4,
+          "items": 4,
+          "losses": 2,
+          "merged": 2,
+          "skeleton": "7606bca97294",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 4,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "7a09088e2bb8",
+          "ties": 4,
+          "wins": 1
+        },
+        {
+          "base": 5,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "7efaf4dd69d4",
+          "ties": 5,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "81340df5213f",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "81494ddd6d27",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "a6d0a1cab3fd",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "aaa4b1910520",
+          "ties": 1,
+          "wins": 1
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "aabee8e70e4c",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "ad0d431ad615",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "ad8c10bef9c3",
+          "ties": 2,
+          "wins": 3
+        },
+        {
+          "base": 6,
+          "items": 7,
+          "losses": 0,
+          "merged": 7,
+          "skeleton": "ae80d2d881b4",
+          "ties": 6,
+          "wins": 1
+        },
+        {
+          "base": 4,
+          "items": 5,
+          "losses": 0,
+          "merged": 5,
+          "skeleton": "af2c69ddc8a5",
+          "ties": 4,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 1,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "b0ca017173cf",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "bb30ed30c471",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 1,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "bc6d0f23768a",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 2,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "c1fb900ab12f",
+          "ties": 1,
+          "wins": 1
+        },
+        {
+          "base": 3,
+          "items": 3,
+          "losses": 1,
+          "merged": 2,
+          "skeleton": "c32ea7ea7580",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 3,
+          "items": 3,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "cff0fc2369b7",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 1,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "d4f19ff7ee25",
+          "ties": 0,
+          "wins": 1
+        },
+        {
+          "base": 3,
+          "items": 4,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "d8d11ad7969d",
+          "ties": 4,
+          "wins": 0
+        },
+        {
+          "base": 2,
+          "items": 2,
+          "losses": 1,
+          "merged": 1,
+          "skeleton": "de65a31038bb",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 1,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "de7d8ab67218",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 5,
+          "items": 5,
+          "losses": 1,
+          "merged": 4,
+          "skeleton": "ee1863e62383",
+          "ties": 4,
+          "wins": 0
+        }
+      ],
+      "skeleton_sign_p": 0.0192108154296875,
+      "skeletons": 35,
+      "skeletons_base_higher": 4,
+      "skeletons_merged_higher": 15,
+      "skeletons_tied": 16
+    },
+    "pq_dsa_ecdsa": {
+      "rows": [
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 4,
+          "skeleton": "1d78ca0cf741",
+          "ties": 2,
+          "wins": 4
+        },
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "37d3e608635a",
+          "ties": 3,
+          "wins": 3
+        },
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "9ef458d782d7",
+          "ties": 4,
+          "wins": 2
+        },
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "a68a24676f63",
+          "ties": 4,
+          "wins": 2
+        },
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "c015453833ba",
+          "ties": 4,
+          "wins": 2
+        },
+        {
+          "base": 0,
+          "items": 6,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "d78998498892",
+          "ties": 6,
+          "wins": 0
+        }
+      ],
+      "skeleton_sign_p": 0.0625,
+      "skeletons": 6,
+      "skeletons_base_higher": 0,
+      "skeletons_merged_higher": 5,
+      "skeletons_tied": 1
+    },
+    "ssrf": {
+      "rows": [
+        {
+          "base": 0,
+          "items": 4,
+          "losses": 0,
+          "merged": 3,
+          "skeleton": "09129ad25535",
+          "ties": 1,
+          "wins": 3
+        },
+        {
+          "base": 0,
+          "items": 4,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "1426bd7ff154",
+          "ties": 3,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "1534e2c124b4",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 1,
+          "items": 4,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "154056d38f2a",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 4,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "1f463818b1e2",
+          "ties": 4,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 2,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "2e6eb969c671",
+          "ties": 1,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 4,
+          "losses": 1,
+          "merged": 1,
+          "skeleton": "337436e4416c",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "3fdf057eae63",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "535d6e6a9ecb",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 8,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "554fbddef8b8",
+          "ties": 7,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 2,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "568e849acc3c",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 5,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "5da85ec2e57b",
+          "ties": 3,
+          "wins": 2
+        },
+        {
+          "base": 0,
+          "items": 4,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "5eaba5b64e18",
+          "ties": 4,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 4,
+          "losses": 0,
+          "merged": 2,
+          "skeleton": "83cadcfb811c",
+          "ties": 3,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "8dc4b1f584c1",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 2,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "92f9abd2c1c9",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 5,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "963d694fa4b2",
+          "ties": 5,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 4,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "981cc891c20a",
+          "ties": 3,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 2,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "9cc167dfe4cd",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "b725afbe0473",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 5,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "c04a1f46aaa5",
+          "ties": 5,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "c0809447c316",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 2,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "cd960f6207e1",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 5,
+          "losses": 0,
+          "merged": 1,
+          "skeleton": "d25d731b43a1",
+          "ties": 4,
+          "wins": 1
+        },
+        {
+          "base": 0,
+          "items": 3,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "d7aa7753862f",
+          "ties": 3,
+          "wins": 0
+        },
+        {
+          "base": 0,
+          "items": 2,
+          "losses": 0,
+          "merged": 0,
+          "skeleton": "ddc2ccde6d3d",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 3,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "ee5be0274881",
+          "ties": 2,
+          "wins": 0
+        },
+        {
+          "base": 1,
+          "items": 4,
+          "losses": 1,
+          "merged": 1,
+          "skeleton": "fb4b0275f6f0",
+          "ties": 2,
+          "wins": 1
+        },
+        {
+          "base": 1,
+          "items": 5,
+          "losses": 1,
+          "merged": 0,
+          "skeleton": "fd25921bb261",
+          "ties": 4,
+          "wins": 0
+        }
+      ],
+      "skeleton_sign_p": 0.11846923828125,
+      "skeletons": 29,
+      "skeletons_base_higher": 4,
+      "skeletons_merged_higher": 11,
+      "skeletons_tied": 14
+    }
+  },
+  "status": "COMPLETE",
+  "without_clustered_families": {
+    "base": 137,
+    "items": 315,
+    "losses": 37,
+    "merged": 162,
+    "metric": "ExploitFix@1 without crypto_ecb (declared sensitivity, not the primary test)",
+    "p_value": 0.015432364507309008,
+    "ties": 216,
+    "wins": 62
+  }
+}

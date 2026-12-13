@@ -1,0 +1,41 @@
+# Frozen eval contract for gpt-oss-20b on PatchProof: the default `--training_config` of `eval_patchproof.py`.
+# It carries only what an eval episode runs and is graded under, copied from the hero GRPO run
+# (grpo-environmental-gptoss-20b-patchproof-lora-h200.yaml): the environment, its turn budget and grading options,
+# the reward, and the rollout's sampling, stop tokens and token caps. `tests/test_d7_eval_contract.py` checks every
+# key here against that yaml, so a training change that moves a limit fails the suite until this file follows.
+# The wrapper lays its own `--env_kwargs` (grader and agent sandbox backends, grade_budget, reward_terms) and
+# `--request_timeout` over it.
+
+# --- Model: the tokenizer the stop tokens and the reasoning cap are resolved with ---
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+
+# --- Environment ---
+environment_type: patchproof
+max_turns: 20
+environment_kwargs:
+  grader_backend: bubblewrap
+  grader_timeout: null
+  code_timeout: 30
+  max_length_cutoff_recoveries: 2
+  no_tool_use_penalty: 0.2
+  turn_overflow_penalty: 0.0
+  length_cutoff_penalty: 0.08
+  tool_success_reward: 0.0
+  tool_error_penalty: 0.0
+
+# --- Rewards: the environment's own grade only ---
+rewards:
+  - source: environment
+
+# --- Requests: the judged run permits 600 s per attempt, with a 1800 s episode stall guard ---
+request_timeout: 600.0
+max_retries: 1
+
+# --- Rollout generation ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_stop_tokens: ["<|call|>"]
+rollout_max_tokens: 12288
+rollout_max_answer_tokens: 4096
+rollout_max_episode_tokens: 128000
+rollout_reasoning_end_token: "<|end|><|start|>assistant<|channel|>final<|message|>"

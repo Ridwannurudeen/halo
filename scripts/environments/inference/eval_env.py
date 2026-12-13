@@ -81,6 +81,13 @@ def parse_args() -> argparse.Namespace:
         f"{RolloutConfig.max_tokens}; reasoning models need a lot).",
     )
     p.add_argument("--max_workers", type=int, default=32, help="Concurrent episodes.")
+    p.add_argument(
+        "--episode_deadline_s",
+        type=float,
+        default=None,
+        help="Wall-clock seconds each episode may run from its start. Past it no request is sent and a running one "
+        "is cut; the episode closes on what it earned and is graded, its stats marked deadline_cut. Default: none.",
+    )
     return p.parse_args()
 
 
